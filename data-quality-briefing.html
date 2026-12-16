@@ -90,8 +90,8 @@ tr:nth-child(even) td{background:#e9eee68c}
 .station p{font-size:22px;color:var(--dim)}
 .loop{display:flex;align-items:center;gap:22px;padding:25px 30px;background:#194842;font-size:23px}
 .loop span{margin-left:auto;color:var(--lime);font-size:21px}
-.rolegrid td,.rolegrid th{padding:15px 12px;font-size:20px;line-height:1.45;vertical-align:middle}
-.rolegrid td b,.matrix td b{font:700 17px var(--mono);display:block;color:var(--green);margin-bottom:5px}
+.rolegrid td,.rolegrid th{padding:10px 11px;font-size:19px;line-height:1.36;vertical-align:middle}
+.rolegrid td b,.matrix td b{font:700 17px var(--mono);display:inline;color:var(--green);margin-right:7px}
 td.owner{background:#d8edb7!important}
 td.owner b{color:#164f39}
 td.info{color:#526a62}
@@ -116,26 +116,26 @@ td.info{color:#526a62}
 .measure{grid-template-columns: .85fr 1.15fr;gap:72px}
 .measure .num{font-size:24px;font-weight:700}
 .weights{margin-top:15px}
-.weights .hrow{font-size:22px;padding:12px 0;border-bottom:1px solid var(--line)}
-.measure td,.measure th{font-size:20px;padding:11px 14px}
+.weights .hrow{font-size:22px;padding:9px 0;border-bottom:1px solid var(--line)}
+.measure td,.measure th{font-size:20px;padding:9px 14px}
 .measure h3{margin-bottom:20px}
-.ai .body{gap:23px}
-.ai td,.ai th{padding:13px 16px;font-size:21px}
+.ai .body{gap:19px}
+.ai td,.ai th{padding:10px 14px;font-size:20px;line-height:1.35}
 .decide{grid-template-columns:1.18fr 1fr;gap:88px}
-.decide .list>div{padding:22px 0}
+.decide .list>div{padding:15px 0}
 .vote{background:var(--lime);color:var(--pine);padding:36px 40px}
 .vote h3{font-size:31px;margin-bottom:20px}
 .vote p{padding:15px 0;border-top:1px solid #7c9d68;font-size:23px}
 .vote .num{margin-right:17px}
 .annex h2{font-size:40px;margin-top:24px;margin-bottom:12px}
 .annex .lead{font-size:19px}
-.annex .body{gap:14px}
-.matrix td,.matrix th{font-size:17px;line-height:1.36;padding:9px 10px}
+.annex .body{gap:20px}
+.matrix td,.matrix th{font-size:17px;line-height:1.32;padding:9px 8px}
 .matrix td:first-child{font-size:17px}
 .matrix td b{font-size:15px;margin-bottom:3px}
 .matrix th{font-size:18px}
 .annex .band{font-size:19px;padding:12px 18px}
-.annex .num{font-size:15px;display:block;margin-bottom:4px}
+.annex .num{font-size:15px;display:inline;margin-right:4px}
 nav{height:56px;font-size:14px;background:#071d1d;color:#e8f1ec;padding:0 clamp(12px,3vw,64px);gap:14px;position:relative;z-index:5}
 .tools,.pager,.controls{gap:8px}
 nav button,nav a,.dialog-head button{padding:8px 11px;border-radius:5px;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
@@ -164,6 +164,9 @@ header{font-size:14px}.eyebrow{font-size:12px}.brand{gap:8px}
 footer{position:static;font-size:13px;gap:20px;margin-top:32px}.folio{font-size:13px;white-space:nowrap}
 h2,.annex h2{font-size:30px;margin-top:30px}h3,.station h3{font-size:22px}
 .cover h1{font-size:clamp(32px,8.5vw,58px)}.cover .lead,.lead,.annex .lead{font-size:17px}
+.cover .lead,.cover footer span,.annex h2{text-wrap:balance}
+.annex h2 .note{display:block;white-space:nowrap;margin-top:7px;font-size:15px}
+.cover footer span:first-child{font-size:12px;word-spacing:-2px}
 .cover .subject,.cover .case{font-size:16px}.cover .case{margin-top:32px}
 .cover .body{padding:56px 0 0;justify-content:flex-start}
 .cover .signal{position:relative;top:auto;right:auto;width:100%;margin:-15% 0 -10%}
@@ -311,7 +314,7 @@ section:last-child{break-after:auto}
 </div><footer><span>数据需求与埋点质量　 /　 端到端协作与评价机制</span><span class="folio">05 / 12</span></footer></section>
 <section data-name="六角色责任矩阵" data-note="横向看一项工作的交接，纵向看每个角色的责任。以复算指标为例，产品确认业务含义，数据科学独立复算，数据开发解释差异。数据验收签字与产品放量决策分开。附录按原工作簿编号展示全部 21 项。">
 <header><div class="brand"><span class="logo"><i></i><i></i><i></i></span>六角色责任矩阵</div><span class="eyebrow">ROLES</span></header>
-<h2>每项工作只设一名最终负责人</h2>
+<h2>每项工作只设一名最终负责人 <span class="note">／ 选取 4 项，全部 21 项见附录</span></h2>
 <p class="lead">A 最终负责　·　R 执行交付　·　A/R 两者兼任　·　C 提供意见　·　I 接收信息</p>
 <div class="body">
 <div class="scroll"><table class="rolegrid"><thead><tr><th>事项</th><th>产品</th><th>运营</th><th>数据科学</th><th>软件研发</th><th>测试 QA</th><th>数据开发</th></tr></thead><tbody>
@@ -384,7 +387,7 @@ section:last-child{break-after:auto}
 <p class="lead">从高频、可复核的任务试起。只使用已获授权的脱敏材料，保留输入版本与人工复核记录。</p>
 <div class="body">
 <div class="scroll"><table><colgroup><col style="width:17%"><col style="width:32%"><col style="width:31%"><col></colgroup><thead><tr><th>环节</th><th>AI 辅助交付</th><th>人工或确定性规则把关</th><th>评价方式</th></tr></thead><tbody>
-<tr><td>需求与评审</td><td>比较 PRD、投放单与事件字典，标出触发条件冲突</td><td>产品确认业务语义，数据科学确认指标能否计算</td><td>有效建议占比、遗漏率</td></tr>
+<tr><td>需求与评审</td><td>比对 PRD 与事件字典，标出触发条件冲突</td><td>产品确认业务语义，数据科学确认指标能否计算</td><td>有效建议占比、遗漏率</td></tr>
 <tr><td>开发与测试</td><td>生成计时边界、换卡与重试脚本草案</td><td>QA 独立标注期望；程序校验字段、次数和关联键</td><td>净工时、关键用例覆盖</td></tr>
 <tr><td>数据验收</td><td>起草复算 SQL，整理差异明细</td><td>对照独立样本核验，不用同一报表生成期望值</td><td>复算耗时、漏检率</td></tr>
 <tr><td>监控与复盘</td><td>聚合同类异常，给出版本和配置变更线索</td><td>研发复现，数据团队核实影响范围并补回归用例</td><td>发现与恢复耗时</td></tr>
@@ -414,11 +417,11 @@ section:last-child{break-after:auto}
 <h2>需求定义与指标设计　<span class="note">事项 01 – 05</span></h2>
 <p class="lead">A 最终负责　·　R 执行交付　·　A/R 两者兼任　·　C 提供意见　·　I 接收信息</p>
 <div class="body"><div class="scroll"><table class="matrix"><thead><tr><th>事项</th><th>产品</th><th>运营</th><th>数据科学</th><th>软件研发</th><th>测试 QA</th><th>数据开发</th><th>交付件</th><th>AI 提效点</th></tr></thead><tbody>
-<tr><td><span class="num">01</span> 定义业务目标</td><td class="owner"><b>A/R</b>确定首屏领券卡的入口与评估目标</td><td class=""><b>R</b>提出两版素材的选用问题</td><td class=""><b>C</b>判断点击和到达能否分开衡量</td><td class="info"><b>I</b>知悉卡片范围和跳转路径</td><td class="info"><b>I</b>知悉从曝光到领券页的主流程</td><td class="info"><b>I</b>知悉需支持的点击及到达指标</td><td>S01 目标与决策清单</td><td>提取决策问题</td></tr>
-<tr><td><span class="num">02</span> 锁定资源位和投放配置</td><td class=""><b>C</b>核对 S01 的首屏位置</td><td class="owner"><b>A/R</b>登记活动、素材、时段，预览两版跳转</td><td class=""><b>C</b>确认按活动、素材和版本拆分</td><td class=""><b>C</b>核实配置参数能否透传</td><td class="info"><b>I</b>接收两版素材与预期跳转地址</td><td class=""><b>C</b>核实历史配置快照能否追溯</td><td>投放单与配置快照</td><td>检查 ID 冲突</td></tr>
-<tr><td><span class="num">03</span> 定义指标和归因窗口</td><td class=""><b>C</b>确认有效点击与到达的业务含义</td><td class=""><b>C</b>核对素材分组及统计日期</td><td class="owner"><b>A/R</b>定义分子、分母、去重键及归因窗口</td><td class=""><b>C</b>核实端侧事件时间来源</td><td class="info"><b>I</b>接收跨日和重复点击的期望结果</td><td class=""><b>C</b>确认展示、点击与到达可关联</td><td>CTR 与到达率指标卡</td><td>生成跨日反例</td></tr>
-<tr><td><span class="num">04</span> 明确曝光与点击边界</td><td class="owner"><b>A</b>确定可见比例、持续时间及后台规则</td><td class=""><b>C</b>核对原位换素材场景</td><td class=""><b>R</b>写明有效曝光与快速点击的处理规则</td><td class=""><b>C</b>核实连续计时和重置逻辑</td><td class=""><b>C</b>检查可见阈值与滑回场景能否复现</td><td class=""><b>C</b>确认按单次展示去重</td><td>可见与计时规则图</td><td>补充换卡场景</td></tr>
-<tr><td><span class="num">05</span> 定义事件、字段与关联键</td><td class="owner"><b>A</b>确认三类事件分别代表什么</td><td class=""><b>C</b>核对活动与素材字段映射</td><td class=""><b>R</b>编写事件字典与必填规则</td><td class=""><b>C</b>设计展示键、点击键的生成与透传</td><td class=""><b>C</b>确认日志可查触发时机与关联键</td><td class=""><b>C</b>校验字段类型与版本兼容性</td><td>事件字典 v1</td><td>检查关联键</td></tr>
+<tr><td><span class="num">01</span> 定义业务目标</td><td class="owner"><b>A/R</b>确定领券卡评估目标</td><td class=""><b>R</b>提出素材选用问题</td><td class=""><b>C</b>核实点击与到达能否分开衡量</td><td class="info"><b>I</b>知悉卡片跳转路径</td><td class="info"><b>I</b>知悉领券主流程</td><td class="info"><b>I</b>知悉待支持指标</td><td>S01 目标与决策清单</td><td>提取决策问题</td></tr>
+<tr><td><span class="num">02</span> 锁定资源位和投放配置</td><td class=""><b>C</b>核对首屏位置</td><td class="owner"><b>A/R</b>登记并预览投放配置</td><td class=""><b>C</b>确认分析维度</td><td class=""><b>C</b>核实参数透传</td><td class="info"><b>I</b>接收素材与跳转地址</td><td class=""><b>C</b>核实历史配置可追溯</td><td>投放单与配置快照</td><td>检查 ID 冲突</td></tr>
+<tr><td><span class="num">03</span> 定义指标和归因窗口</td><td class=""><b>C</b>确认指标含义</td><td class=""><b>C</b>核对素材与日期</td><td class="owner"><b>A/R</b>定义去重和归因窗口</td><td class=""><b>C</b>核实事件时间来源</td><td class="info"><b>I</b>接收跨日测试预期</td><td class=""><b>C</b>确认三类事件可关联</td><td>CTR 与到达率指标卡</td><td>生成跨日反例</td></tr>
+<tr><td><span class="num">04</span> 明确曝光与点击边界</td><td class="owner"><b>A</b>确定有效曝光条件</td><td class=""><b>C</b>核对原位换卡</td><td class=""><b>R</b>定义曝光与快速点击</td><td class=""><b>C</b>核实计时和重置逻辑</td><td class=""><b>C</b>核实阈值可测性</td><td class=""><b>C</b>确认按展示去重</td><td>可见与计时规则图</td><td>补充换卡场景</td></tr>
+<tr><td><span class="num">05</span> 定义事件、字段与关联键</td><td class="owner"><b>A</b>确认事件语义</td><td class=""><b>C</b>核对素材字段</td><td class=""><b>R</b>写字典和必填规则</td><td class=""><b>C</b>设计关联键及透传</td><td class=""><b>C</b>检查日志可查性</td><td class=""><b>C</b>核对类型和版本</td><td>事件字典 v1</td><td>检查关联键</td></tr>
 </tbody></table></div>
 <div class="band"><b>验收依据</b><span>换素材保留 S01，换展示生成新的 view_id；每次真实点击新建 click_id，落地页沿用该键。</span></div></div><footer><span>来源：S01 六角色协作责任表　/　完整验收条件见本页讲稿及随附 Excel</span><span class="folio">A1 / A5</span></footer></section>
 <section class="annex" data-name="联合评审与开发自测" data-note="06 六方确认版本、适用范围和异常处理；关键分歧解决后才进入开发。　07 脱敏日志能还原一次展示，前后台切换和重试符合设计；未授权不发。　08 按事件时间排序；快点、错键、迟到单列；重复跑同一批次结果一致，不能用内连接静默丢弃异常。　09 上线前演练能通知到人，附样本、排查入口及暂停放量方式。">
@@ -458,11 +461,11 @@ section:last-child{break-after:auto}
 <h2>线上监控与修复复盘　<span class="note">事项 17 – 21</span></h2>
 <p class="lead">A 最终负责　·　R 执行交付　·　A/R 两者兼任　·　C 提供意见　·　I 接收信息</p>
 <div class="body"><div class="scroll"><table class="matrix"><thead><tr><th>事项</th><th>产品</th><th>运营</th><th>数据科学</th><th>软件研发</th><th>测试 QA</th><th>数据开发</th><th>交付件</th><th>AI 提效点</th></tr></thead><tbody>
-<tr><td><span class="num">17</span> 识别采集或加工故障</td><td class="info"><b>I</b>接收影响范围通告</td><td class="info"><b>I</b>接收指标停用通知</td><td class=""><b>C</b>判断哪些指标受损</td><td class=""><b>R</b>比对端日志和发布记录</td><td class="info"><b>I</b>知悉故障版本与复现路径</td><td class="owner"><b>A/R</b>响应告警，查明首个异常环节并派单</td><td>异常断点与接单记录</td><td>聚合同类日志</td></tr>
-<tr><td><span class="num">18</span> 判断波动是否为业务变化</td><td class=""><b>C</b>核对近期交互变更</td><td class=""><b>R</b>排查库存、素材和流量变化</td><td class="owner"><b>A/R</b>分版本拆解漏斗并判断指标可用性</td><td class="info"><b>I</b>接收需排查的版本和时间段</td><td class="info"><b>I</b>接收待复测的路径和设备范围</td><td class=""><b>C</b>复核缺键率和延迟等质量信号</td><td>波动诊断报告</td><td>拆解异常贡献</td></tr>
-<tr><td><span class="num">19</span> 止损并标记影响范围</td><td class="owner"><b>A</b>确定停用范围并指定处置人</td><td class=""><b>R</b>暂停依据异常到达率调配流量</td><td class=""><b>R</b>标注受损报表并通知分析使用方</td><td class=""><b>R</b>隔离异常版本</td><td class=""><b>C</b>核对可复现的版本范围</td><td class=""><b>R</b>标注异常分区并保留原始记录</td><td>影响清单与暂停通知</td><td>起草通知清单</td></tr>
-<tr><td><span class="num">20</span> 修复并验证历史数据</td><td class="info"><b>I</b>接收恢复范围与不可用时段</td><td class=""><b>C</b>核对受影响活动及投放期</td><td class="owner"><b>A/R</b>独立复算并签署可用范围</td><td class=""><b>R</b>修复跳转组件的点击键透传</td><td class=""><b>R</b>回归新旧组件及跨页路径</td><td class=""><b>R</b>仅凭可靠原始键回补并记录范围</td><td>回补与不可恢复清单</td><td>对比修复样本</td></tr>
-<tr><td><span class="num">21</span> 复盘与防复发</td><td class="owner"><b>A</b>主持复盘并确认整改结案</td><td class=""><b>R</b>修订受影响的投放结论</td><td class=""><b>R</b>更新指标验收清单</td><td class=""><b>R</b>增加跨页透传断言</td><td class=""><b>R</b>新增 T12 跨版本回归用例</td><td class=""><b>R</b>补充到达缺键告警并验证</td><td>复盘单与 T12 用例</td><td>整理回归清单</td></tr>
+<tr><td><span class="num">17</span> 识别采集或加工故障</td><td class="info"><b>I</b>接收影响通告</td><td class="info"><b>I</b>接收停用通知</td><td class=""><b>C</b>判断受损指标</td><td class=""><b>R</b>比对端日志与版本</td><td class="info"><b>I</b>知悉故障复现路径</td><td class="owner"><b>A/R</b>定位异常层并派单</td><td>异常断点与接单记录</td><td>聚合同类日志</td></tr>
+<tr><td><span class="num">18</span> 判断波动是否为业务变化</td><td class=""><b>C</b>核实交互变更</td><td class=""><b>R</b>核对库存及流量</td><td class="owner"><b>A/R</b>分版本判断可用性</td><td class="info"><b>I</b>接收排查范围</td><td class="info"><b>I</b>接收待复测路径</td><td class=""><b>C</b>复核缺键率与延迟</td><td>波动诊断报告</td><td>拆解异常贡献</td></tr>
+<tr><td><span class="num">19</span> 止损并标记影响范围</td><td class="owner"><b>A</b>指定处置人和范围</td><td class=""><b>R</b>暂停按异常指标调量</td><td class=""><b>R</b>标记并通知使用方</td><td class=""><b>R</b>隔离异常版本</td><td class=""><b>C</b>核实复现范围</td><td class=""><b>R</b>标记异常分区并留证</td><td>影响清单与暂停通知</td><td>起草通知清单</td></tr>
+<tr><td><span class="num">20</span> 修复并验证历史数据</td><td class="info"><b>I</b>接收恢复结论</td><td class=""><b>C</b>核对投放期</td><td class="owner"><b>A/R</b>复算并签可用范围</td><td class=""><b>R</b>修复跨页键透传</td><td class=""><b>R</b>回归新旧组件</td><td class=""><b>R</b>按可靠原始键回补</td><td>回补与不可恢复清单</td><td>对比修复样本</td></tr>
+<tr><td><span class="num">21</span> 复盘与防复发</td><td class="owner"><b>A</b>主持复盘并结案</td><td class=""><b>R</b>修订投放结论</td><td class=""><b>R</b>更新验收清单</td><td class=""><b>R</b>增加透传断言</td><td class=""><b>R</b>补跨版本用例</td><td class=""><b>R</b>补缺键告警并验证</td><td>复盘单与 T12 用例</td><td>整理回归清单</td></tr>
 </tbody></table></div>
 <div class="band"><b>验收依据</b><span>原始记录有可靠关联键才回补；无法恢复的历史区间标记不可用。故障用例须在修复前失败、修复后通过。</span></div></div><footer><span>来源：S01 六角色协作责任表　/　完整验收条件见本页讲稿及随附 Excel</span><span class="folio">A5 / A5</span></footer></section>
 </div></div></main>
