@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2525">
+<title>数据需求与埋点质量｜端到端协作与评价机制</title>
+<style>
+:root{--pine:#0b302e;--deep:#092826;--green:#006855;--lime:#d1f57d;--paper:#f6f6ef;--pale:#e3eddf;--dim:#466560;--line:#c5d2c9;--heat:#ac461d;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--pine);background:#071d1d;font:24px/1.5 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC","WenQuanYi Micro Hei",sans-serif;-webkit-font-smoothing:antialiased}
+body,button,a{-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3,b,strong{font-weight:700}
+button,a{color:inherit;font:inherit;cursor:pointer}
+button{border:0;padding:0;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid #5ab39b;outline-offset:3px}
+button:disabled{opacity:.3;cursor:default}
+code,.num,.eyebrow,.folio,.badge{font-family:var(--mono);font-variant-numeric:tabular-nums}
+code{font-size:.93em;overflow-wrap:anywhere}
+main{display:grid;place-items:center;height:calc(100dvh - 56px);overflow:hidden}
+#frame{position:relative}
+#slides{width:1440px;transform-origin:top left}
+section{width:1440px;height:810px;background:var(--paper);position:relative;padding:50px 76px 62px;display:none;isolation:isolate;overflow:hidden}
+section.on{display:flex;flex-direction:column}
+.dark{background:var(--pine);color:var(--paper);--dim:#c0d7cf;--line:#43635f;--green:var(--lime)}
+header,footer,.brand,.hrow,nav,.tools,.pager,.controls,.dialog-head{display:flex;align-items:center}
+header,footer,.hrow,nav,.dialog-head{justify-content:space-between}
+header{height:26px;font-size:18px;font-weight:600;color:var(--green);letter-spacing:.05em}
+.brand{gap:14px}
+.logo{display:inline-flex;align-items:center;gap:4px;transform:skew(-20deg);margin-left:3px}
+.logo i{width:6px;height:20px;background:currentColor}
+.logo i:first-child{height:12px}.logo i:last-child{height:26px}
+.eyebrow,.folio{font-size:17px;letter-spacing:.11em}
+footer{position:absolute;bottom:27px;left:76px;right:76px;font-size:16px;color:var(--dim)}
+h2{font-size:48px;line-height:1.25;letter-spacing:-.035em;margin:34px 0 14px}
+h3{font-size:28px;line-height:1.35}
+.lead{color:var(--dim);font-size:23px}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:26px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.tint{background:var(--pale);padding:32px}
+.solid{background:var(--pine);color:var(--paper);padding:36px}
+.solid b,.solid strong,.highlight{color:var(--lime)}
+.green{color:var(--green)}
+.warn{color:var(--heat)}
+.note{font-size:20px;line-height:1.55;color:var(--dim)}
+.band{background:var(--pale);padding:18px 25px;font-size:22px;line-height:1.45;display:flex;align-items:baseline;gap:24px}
+.band b{white-space:nowrap;color:var(--green)}
+.dark .band{background:#1a4741}
+.list>div{padding:20px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:60px 1fr;gap:8px}
+.list p{font-size:22px;color:var(--dim);margin-top:6px}
+.list .num{color:var(--green);font-size:21px;margin-top:3px}
+table{border-collapse:collapse;text-align:left;table-layout:fixed;width:100%;font-size:22px;line-height:1.43}
+th,td{padding:16px 17px;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+th{font-size:20px;background:var(--pine);color:var(--paper);font-weight:500}
+td:first-child{font-weight:700;color:var(--green)}
+td+td,th+th{border-left:1px solid #91a49a55}
+tr:nth-child(even) td{background:#e9eee68c}
+.tight td,.tight th{padding:13px 15px;font-size:21px}
+.cover{background:#092c29}
+.cover h1{font-size:78px;line-height:1.26;letter-spacing:-.045em;margin:26px 0 32px}
+.cover .body{align-items:flex-start;gap:0;padding-bottom:32px}
+.cover .lead{font-size:26px}
+.cover .eyebrow{color:var(--lime)}
+.cover .subject{font-size:20px;letter-spacing:.08em;color:var(--lime)}
+.cover .case{font-size:20px;margin-top:64px;color:#d7e6d9}
+.signal{position:absolute;width:780px;right:-15px;top:70px;z-index:-1}
+.signal text{font:16px var(--mono);letter-spacing:.12em;fill:#cde6c9}
+.diagnosis{grid-template-columns:1.06fr 1fr}
+.trace{background:var(--pine);color:var(--paper);padding:34px 36px}
+.trace .hrow{font-size:19px;color:#bad7c9}
+.trace .entry{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:12px;padding:25px 0;border-bottom:1px solid #426a62;font-size:23px}
+.trace .entry i{width:18px;height:18px;background:var(--lime);border-radius:50%;margin-left:4px}
+.trace .entry:last-of-type i{background:#ffb080}
+.trace .bad{color:#ffb080}
+.trace p{font-size:21px;line-height:1.6;margin-top:24px}
+.statement{font-size:44px;line-height:1.38;letter-spacing:-.02em}
+.framework{grid-template-columns: .77fr 1.23fr;gap:88px}
+.framework .list>div{grid-template-columns:150px 1fr;padding:22px 0;align-items:center}
+.framework .list p{margin:0}
+.framework h3{font-size:24px}
+.framework .statement{margin-bottom:30px}
+.framework .note{max-width:425px;font-size:22px}
+.rail{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.station{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:13px;min-height:262px;padding:0 24px 0 0}
+.station:before{content:'';position:absolute;height:2px;background:#749d8b;top:32px;left:0;right:0;z-index:-1}
+.station:last-child:before{background:repeating-linear-gradient(90deg,#749d8b 0 8px,transparent 8px 15px)}
+.station .badge{display:grid;place-items:center;position:relative;height:66px;width:66px;border-radius:50%;color:var(--pine);background:var(--lime);font-size:26px;font-weight:bold;margin-bottom:11px}
+.station h3{font-size:31px}
+.station p{font-size:22px;color:var(--dim)}
+.loop{display:flex;align-items:center;gap:22px;padding:25px 30px;background:#194842;font-size:23px}
+.loop span{margin-left:auto;color:var(--lime);font-size:21px}
+.rolegrid td,.rolegrid th{padding:10px 11px;font-size:19px;line-height:1.36;vertical-align:middle}
+.rolegrid td b,.matrix td b{font:700 17px var(--mono);display:inline;color:var(--green);margin-right:7px}
+td.owner{background:#d8edb7!important}
+td.owner b{color:#164f39}
+td.info{color:#526a62}
+.rolegrid td:first-child{font-size:21px}
+.link{color:var(--green);text-decoration:underline;text-underline-offset:4px;font-weight:600}
+.gates th:nth-child(1){width:17%}.gates th:nth-child(2){width:37%}.gates th:nth-child(3){width:14%}
+.caseflow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.caseflow>div{padding:23px 30px;background:var(--pale);position:relative}
+.caseflow>div:first-child{background:var(--pine);color:white}
+.caseflow>div:nth-child(2){background:#cde6b5}
+.caseflow>div:last-child{background:var(--lime)}
+.caseflow .num{font-size:82px;line-height:1.2;letter-spacing:-.07em;font-weight:bold}
+.caseflow code{font-size:18px}
+.caseflow p{margin-top:14px;font-size:20px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:42px}
+.metrics>div{border-bottom:1px solid var(--line);padding-bottom:14px;display:flex;align-items:center;gap:22px}
+.metrics .num{font-size:54px;color:var(--green);font-weight:bold;letter-spacing:-.05em}
+.metrics span{font-size:21px}
+.score{display:flex;gap:4px;height:26px}
+.score span{background:var(--green)}
+.score span:nth-child(2){background:#4f9980}.score span:nth-child(3){background:#89b592}.score span:nth-child(4){background:#c0d997}.score span:last-child{background:#e0b186}
+.measure{grid-template-columns: .85fr 1.15fr;gap:72px}
+.measure .num{font-size:24px;font-weight:700}
+.weights{margin-top:15px}
+.weights .hrow{font-size:22px;padding:9px 0;border-bottom:1px solid var(--line)}
+.measure td,.measure th{font-size:20px;padding:9px 14px}
+.measure h3{margin-bottom:20px}
+.ai .body{gap:19px}
+.ai td,.ai th{padding:10px 14px;font-size:20px;line-height:1.35}
+.decide{grid-template-columns:1.18fr 1fr;gap:88px}
+.decide .list>div{padding:15px 0}
+.vote{background:var(--lime);color:var(--pine);padding:36px 40px}
+.vote h3{font-size:31px;margin-bottom:20px}
+.vote p{padding:15px 0;border-top:1px solid #7c9d68;font-size:23px}
+.vote .num{margin-right:17px}
+.annex h2{font-size:40px;margin-top:24px;margin-bottom:12px}
+.annex .lead{font-size:19px}
+.annex .body{gap:20px}
+.matrix td,.matrix th{font-size:17px;line-height:1.32;padding:9px 8px}
+.matrix td:first-child{font-size:17px}
+.matrix td b{font-size:15px;margin-bottom:3px}
+.matrix th{font-size:18px}
+.annex .band{font-size:19px;padding:12px 18px}
+.annex .num{font-size:15px;display:inline;margin-right:4px}
+nav{height:56px;font-size:14px;background:#071d1d;color:#e8f1ec;padding:0 clamp(12px,3vw,64px);gap:14px;position:relative;z-index:5}
+.tools,.pager,.controls{gap:8px}
+nav button,nav a,.dialog-head button{padding:8px 11px;border-radius:5px;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+nav button:hover:enabled,nav a:hover{background:#274644}
+nav svg,dialog svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pager .num{font-size:15px;text-align:center;min-width:78px}
+#next{background:var(--lime);color:var(--pine)}#next:hover:enabled{background:white}
+#progress{position:absolute;top:0;left:0;height:2px;background:var(--lime)}
+dialog{color:var(--pine);background:var(--paper);border:0;border-radius:10px;width:min(760px,92vw);padding:24px 28px;max-height:85dvh}
+dialog::backdrop{background:#021918b9}
+.dialog-head{gap:14px;font-size:21px;margin-bottom:16px}
+.dialog-head button{font-size:16px;background:var(--pale)}
+#outline{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#outline button{font-size:15px;display:flex;align-items:baseline;gap:11px;text-align:left;padding:11px}
+#outline .num{color:var(--green);font-size:14px}
+#outline button:hover,#outline button[aria-current=true]{background:var(--pale)}
+#talk{font-size:20px;line-height:1.85;white-space:pre-line}
+dialog small{display:block;font-size:14px;color:var(--dim);margin-top:16px}
+@media(max-width:850px){nav .optional{display:none}nav button,nav a{padding:8px}.tools,.pager,.controls{gap:3px}}
+@media(max-width:540px){nav{gap:3px;padding:0 5px}nav .label{display:none}.pager .num{min-width:62px;font-size:13px}#outline{grid-template-columns:1fr}dialog{padding:20px}}
+@media screen and (max-width:900px) and (orientation:portrait){
+main{display:block;overflow:auto;background:var(--paper)}
+#frame,#slides,section{width:100%!important;height:auto!important;transform:none!important}
+section{min-height:calc(100dvh - 56px);padding:26px 20px;overflow:visible}
+header{font-size:14px}.eyebrow{font-size:12px}.brand{gap:8px}
+footer{position:static;font-size:13px;gap:20px;margin-top:32px}.folio{font-size:13px;white-space:nowrap}
+h2,.annex h2{font-size:30px;margin-top:30px}h3,.station h3{font-size:22px}
+.cover h1{font-size:clamp(32px,8.5vw,58px)}.cover .lead,.lead,.annex .lead{font-size:17px}
+.cover .lead,.annex h2{text-wrap:balance}
+.cover footer{flex-wrap:wrap;gap:8px;margin-top:14px}
+.cover footer .folio{flex:none;margin-left:auto}
+.body>.hrow.note{flex-direction:column;align-items:flex-start;gap:12px}
+.annex h2 .note{display:block;white-space:nowrap;margin-top:7px;font-size:15px}
+.cover footer span:first-child{font-size:12px;word-spacing:-3px;letter-spacing:-.2px}
+.cover .subject,.cover .case{font-size:16px}.cover .case{margin-top:32px}
+.cover .body{padding:30px 0 0;justify-content:flex-start;flex:none}
+.cover .signal{position:relative;top:auto;right:auto;width:100%;max-height:36dvh;margin:0 auto}
+.body{margin-top:20px;gap:18px;min-width:0}
+.split,.caseflow,.metrics,.rail{grid-template-columns:1fr;gap:18px;min-width:0}
+.split>*{min-width:0}.list>div,.framework .list>div{grid-template-columns:1fr;gap:5px;padding:15px 0}
+.statement{font-size:30px}.list p,.framework .note,.note,.band,.trace p,.vote p,.metrics span,.weights .hrow,.station p,.loop,.loop span,.annex .band{font-size:17px}
+.trace,.vote,.tint{padding:20px}.trace .entry{font-size:16px;gap:5px;grid-template-columns:24px 1fr auto}
+.trace .hrow{font-size:14px}.band,.loop{align-items:flex-start;flex-direction:column;gap:8px;padding:16px}.loop span{margin:0}
+.station{min-height:0;gap:6px;padding:0 0 10px 60px}.station .badge{position:absolute;left:0;top:0;width:45px;height:45px;font-size:20px}.station:before{display:none}
+.caseflow>div{padding:16px}.caseflow .num,.metrics .num{font-size:42px}.caseflow p{font-size:16px}.caseflow code{font-size:14px}
+.scroll{max-width:100%;overflow:auto}.scroll table{min-width:790px}.scroll .matrix,.scroll .rolegrid{min-width:1160px}
+.scroll td,.scroll th{font-size:16px;padding:10px}.scroll td:first-child,.scroll th:first-child{position:sticky;left:0;background:var(--paper)}.scroll th:first-child{background:var(--pine)}
+.measure table{font-size:15px}.measure td,.measure th{font-size:15px;padding:10px}
+.scroll:before{content:'左右滑动查看完整表格 →';font-size:13px;color:var(--dim);display:block;margin-bottom:8px}
+}
+@media screen and (max-height:540px) and (orientation:landscape){nav{height:40px}main{height:calc(100dvh - 40px)}}
+@media print{
+@page{size:15in 8.4375in;margin:0}
+body,html,main,#frame,#slides{display:block!important;width:1440px!important;height:auto!important;overflow:visible!important;transform:none!important;margin:0!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+nav,dialog,.screen{display:none!important}
+section{display:flex!important;flex-direction:column;break-after:page}
+section:last-child{break-after:auto}
+}
+</style>
+</head>
+<body>
+<main><div id="frame"><div id="slides">
+<section class="dark cover" data-name="汇报主张" data-note="今天希望确定三件事：谁对数据验收负责，哪些证据是上线的前提，以及先在哪个业务试点。我们以负一屏领券卡为例，回答一个具体问题：用户点了卡片后，究竟有没有到达领券页？">
+<header><div class="brand"><span class="logo"><i></i><i></i><i></i></span>数据科学 · 专题汇报</div><span class="eyebrow">DATA QUALITY / 01</span></header>
+<div class="body"><div class="subject">管理层讨论稿　/　试点提案</div>
+<h1>数据需求与埋点质量<br><span class="highlight">端到端协作与评价机制</span></h1>
+<p class="lead">让每一次上线，都有证据说明数据能否用于决策。</p>
+<p class="case">贯穿案例　/　负一屏首屏领券卡 · S01</p></div>
+<svg class="signal" aria-hidden="true" viewBox="0 0 780 680">
+<defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="#85cbb0" opacity=".34"/></pattern></defs>
+<rect x="174" y="35" width="640" height="610" fill="url(#dots)"/>
+<g transform="translate(552 332)" fill="none" stroke="#83b7a3" stroke-width="1" opacity=".44"><circle r="211"/><circle r="159" stroke-dasharray="2 6"/><circle r="101"/><circle r="52"/><path d="M-5 -232v464M-121 0h351" stroke-dasharray="4 7"/></g>
+<path d="M164 50 C 455 50 386 227.0 552 332 S 679 589.0 797 582.0" stroke="#d1f57d" opacity="0.72" fill="none" stroke-width="1.4"/>
+<circle cx="164" cy="50" r="3" fill="#c5ef9c"/>
+<path d="M183 66 C 455 66 386 233.0 552 332 S 679 574.3 797 567.7" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M201 82 C 455 82 386 239.0 552 332 S 679 559.6 797 553.4" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M218 98 C 455 98 386 245.0 552 332 S 679 544.9 797 539.1" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<circle cx="218" cy="98" r="3" fill="#c5ef9c"/>
+<path d="M234 114 C 455 114 386 251.0 552 332 S 679 530.3 797 524.9" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M249 130 C 455 130 386 257.0 552 332 S 679 515.6 797 510.6" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M263 146 C 455 146 386 263.0 552 332 S 679 500.9 797 496.3" stroke="#d1f57d" opacity="0.72" fill="none" stroke-width="1.4"/>
+<circle cx="263" cy="146" r="3" fill="#c5ef9c"/>
+<path d="M276 162 C 455 162 386 269.0 552 332 S 679 486.2 797 482.0" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M287 178 C 455 178 386 275.0 552 332 S 679 471.5 797 467.7" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M297 194 C 455 194 386 281.0 552 332 S 679 456.8 797 453.4" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<circle cx="297" cy="194" r="3" fill="#c5ef9c"/>
+<path d="M306 210 C 455 210 386 287.0 552 332 S 679 442.1 797 439.1" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M314 226 C 455 226 386 293.0 552 332 S 679 427.5 797 424.9" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M321 242 C 455 242 386 299.0 552 332 S 679 412.8 797 410.6" stroke="#d1f57d" opacity="0.72" fill="none" stroke-width="1.4"/>
+<circle cx="321" cy="242" r="3" fill="#c5ef9c"/>
+<path d="M327 258 C 455 258 386 305.0 552 332 S 679 398.1 797 396.3" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M332 274 C 455 274 386 311.0 552 332 S 679 383.4 797 382.0" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M335 290 C 455 290 386 317.0 552 332 S 679 368.7 797 367.7" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<circle cx="335" cy="290" r="3" fill="#c5ef9c"/>
+<path d="M337 306 C 455 306 386 323.0 552 332 S 679 354.0 797 353.4" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M338 322 C 455 322 386 329.0 552 332 S 679 339.3 797 339.1" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M338 338 C 455 338 386 335.0 552 332 S 679 324.7 797 324.9" stroke="#d1f57d" opacity="0.72" fill="none" stroke-width="1.4"/>
+<circle cx="338" cy="338" r="3" fill="#c5ef9c"/>
+<path d="M337 354 C 455 354 386 341.0 552 332 S 679 310.0 797 310.6" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M335 370 C 455 370 386 347.0 552 332 S 679 295.3 797 296.3" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M332 386 C 455 386 386 353.0 552 332 S 679 280.6 797 282.0" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<circle cx="332" cy="386" r="3" fill="#c5ef9c"/>
+<path d="M327 402 C 455 402 386 359.0 552 332 S 679 265.9 797 267.7" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M321 418 C 455 418 386 365.0 552 332 S 679 251.2 797 253.4" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M314 434 C 455 434 386 371.0 552 332 S 679 236.5 797 239.1" stroke="#d1f57d" opacity="0.72" fill="none" stroke-width="1.4"/>
+<circle cx="314" cy="434" r="3" fill="#c5ef9c"/>
+<path d="M306 450 C 455 450 386 377.0 552 332 S 679 221.9 797 224.9" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M297 466 C 455 466 386 383.0 552 332 S 679 207.2 797 210.6" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M287 482 C 455 482 386 389.0 552 332 S 679 192.5 797 196.3" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<circle cx="287" cy="482" r="3" fill="#c5ef9c"/>
+<path d="M276 498 C 455 498 386 395.0 552 332 S 679 177.8 797 182.0" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M263 514 C 455 514 386 401.0 552 332 S 679 163.1 797 167.7" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M249 530 C 455 530 386 407.0 552 332 S 679 148.4 797 153.4" stroke="#d1f57d" opacity="0.72" fill="none" stroke-width="1.4"/>
+<circle cx="249" cy="530" r="3" fill="#c5ef9c"/>
+<path d="M234 546 C 455 546 386 413.0 552 332 S 679 133.7 797 139.1" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M218 562 C 455 562 386 419.0 552 332 S 679 119.1 797 124.9" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M201 578 C 455 578 386 425.0 552 332 S 679 104.4 797 110.6" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<circle cx="201" cy="578" r="3" fill="#c5ef9c"/>
+<path d="M183 594 C 455 594 386 431.0 552 332 S 679 89.7 797 96.3" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<path d="M164 610 C 455 610 386 437.0 552 332 S 679 75.0 797 82.0" stroke="#83ddba" opacity="0.42" fill="none" stroke-width="1.4"/>
+<circle cx="552" cy="332" r="27" fill="#d1f57d"/><path d="M540 332l8 8 17-18" stroke="#092826" fill="none" stroke-width="5"/>
+<text x="572" y="267">VERIFIED</text><text x="210" y="603">S01 / EVENT STREAM</text>
+</svg>
+<footer><span>协作责任　 /　 交付标准　 /　 质量评价　 /　 AI 提效</span><span class="folio">01 / 12</span></footer>
+</section>
+<section data-name="问题与根因" data-note="这是一条模拟日志，而非线上故障。点击和到达各有一条，数量完全相等，但到达缺少关联键，无法证明是同一次点击带来的。先暂停使用受影响的到达率，再分别核查端侧、网关和数仓。">
+<header><div class="brand"><span class="logo"><i></i><i></i><i></i></span>问题与根因</div><span class="eyebrow">DIAGNOSIS</span></header>
+<h2>三条事件都收到了，为什么还算不准到达率？</h2>
+<p class="lead">负一屏领券卡 S01：如果点击与到达断开关联，运营就可能把数据问题误判为素材问题。</p>
+<div class="body"><div class="split diagnosis">
+<div class="trace"><div class="hrow"><span>一次展示的事件记录</span><code>V01 · 模拟日志</code></div>
+<div class="entry"><i></i><code>slot_show</code><span>展示 V01</span></div>
+<div class="entry"><i></i><code>slot_click</code><span>点击 K1</span></div>
+<div class="entry"><i></i><code>coupon_arrive</code><span class="bad">点击键缺失</span></div>
+<p>有到达记录，却无法证明这次到达来自 K1。<br><b class="bad">不能把“无法归因”当作“未到达”。</b></p></div>
+<div class="list"><div><span class="num">01</span><div><h3>设计时，谁定义“到达”？</h3><p>产品定义页面显示成功，数据科学明确要用同一个点击键串联两页。</p></div></div>
+<div><span class="num">02</span><div><h3>测试时，谁核对关联？</h3><p>QA 记录操作，研发核对跳转参数，数据开发逐条对账，不能只看条数。</p></div></div>
+<div><span class="num">03</span><div><h3>放量时，谁有权叫停？</h3><p>数据科学说明受影响的指标，产品暂停放量，运营暂停依据该指标调配流量。</p></div></div></div>
+</div></div><footer><span>数据需求与埋点质量　 /　 端到端协作与评价机制</span><span class="folio">02 / 12</span></footer></section>
+<section data-name="建设目标" data-note="先明确完成的定义。发布功能是研发节点，证明数据可用于决策才是数据交付节点。每项工作只设一个最终责任人，但执行人可以有多个。项目结束后还要判断业务问题是否确实被回答。">
+<header><div class="brand"><span class="logo"><i></i><i></i><i></i></span>建设目标</div><span class="eyebrow">OBJECTIVE</span></header>
+<h2>把“能回答业务问题”写进交付标准</h2>
+<p class="lead">从一个业务决策出发，沿着指标、事件和数据表，反向检查证据是否齐全。</p>
+<div class="body"><div class="split framework">
+<div><h3 class="statement">哪版素材带来更多<br><span class="green">有效到达？</span></h3>
+<p class="note">先确认两版素材面向什么人、何时展示，再比较有效点击和到达。如果人群不同，只报告观察差异，不宣称因果提升。</p></div>
+<div class="list">
+<div><h3>一条流程</h3><p>从需求提出到效果复盘，用同一需求编号关联全程证据。</p></div>
+<div><h3>六个角色</h3><p>每项指定一名最终负责人，区分执行、征询与知会。</p></div>
+<div><h3>四道关卡</h3><p>需求准入、开发提测、上线验收、全量放行。</p></div>
+<div><h3>三类评价</h3><p>数据是否可信、交付是否高效、决策是否得到支持。</p></div>
+<div><h3>两类工具</h3><p>确定规则自动校验；AI 辅助理解、起草与排查。</p></div>
+</div></div></div><footer><span>数据需求与埋点质量　 /　 端到端协作与评价机制</span><span class="folio">03 / 12</span></footer></section>
+<section data-name="需求分类与分级" data-note="先查已有指标、事件及数据表。若现有数据能回答问题，就不要求额外打点。级别由错误后果决定：同一个资源位，普通浏览分析可以简化；一旦决定实验结果或大额投放，则按更高等级治理。">
+<header><div class="brand"><span class="logo"><i></i><i></i><i></i></span>需求分类与分级</div><span class="eyebrow">PRIORITY</span></header>
+<h2>先判断是否需要新埋点，再按风险分配验证成本</h2>
+<p class="lead">只改报表，验证口径和加工；只换素材，验证配置与归因；改变采集语义，走完整评审。</p>
+<div class="body">
+<div class="scroll"><table><colgroup><col style="width:20%"><col style="width:26%"><col style="width:32%"><col></colgroup><thead><tr><th>影响等级</th><th>典型用途</th><th>必要证据</th><th>发布与监控</th></tr></thead><tbody>
+<tr><td>L0　核心经营</td><td>收入、结算、订单</td><td>权威业务明细双向对账，独立复算</td><td>差异未解释不得放行</td></tr>
+<tr><td>L1　核心业务</td><td>核心转化、实验评估</td><td>联合评审、关键路径回归、分层验收</td><td>灰度验证，异常暂停</td></tr>
+<tr><td>L2　一般业务</td><td>常规资源位、运营看板</td><td>复用字典、配置核对、关键项抽检</td><td>常规监控，风险升级</td></tr>
+<tr><td>L3　探索分析</td><td>临时调研、一次性分析</td><td>写明来源、适用范围及局限</td><td>按需抽检，到期复查</td></tr>
+</tbody></table></div>
+<div class="band"><b>本次试点 · L1</b><span>假设 S01 的结果将决定下一轮素材投放，因此完整走四道关卡。用户授权与最小化采集适用于所有等级。</span></div>
+</div><footer><span>数据需求与埋点质量　 /　 端到端协作与评价机制</span><span class="folio">04 / 12</span></footer></section>
+<section class="dark" data-name="端到端流程" data-note="关卡不是新增四次会议。证据直接挂在需求单和发布单上，由指定负责人确认。G3 只批准进入灰度，G4 才是全量决策；如果样本量不足，应继续观察，而非视为通过。">
+<header><div class="brand"><span class="logo"><i></i><i></i><i></i></span>端到端流程</div><span class="eyebrow">WORKFLOW</span></header>
+<h2>九个阶段串成一条流程，四次放行都有依据</h2>
+<p class="lead">每个关卡记录负责人、证据、结论和退回原因，沿用现有需求单与发布单。</p>
+<div class="body">
+<div class="rail">
+<div class="station"><span class="badge">G1</span><h3>需求准入</h3><p>01 需求定义　02 指标设计<br>03 联合评审</p><b class="highlight">产品确认范围与口径</b></div>
+<div class="station"><span class="badge">G2</span><h3>开发提测</h3><p>04 开发与自测<br>采集、加工、告警联调</p><b class="highlight">研发确认可测</b></div>
+<div class="station"><span class="badge">G3</span><h3>上线验收</h3><p>05 测试验证　06 数据验收<br>核对行为、链路、指标</p><b class="highlight">产品批准进入灰度</b></div>
+<div class="station"><span class="badge">G4</span><h3>全量放行</h3><p>07 灰度发布<br>分版本、分素材验证</p><b class="highlight">产品决定放量或回退</b></div>
+</div>
+<div class="loop"><b>08　线上监控</b>→<b>09　修复与复盘</b><span>将故障样本补进测试集，下一版本重新验证　↺</span></div>
+</div><footer><span>数据需求与埋点质量　 /　 端到端协作与评价机制</span><span class="folio">05 / 12</span></footer></section>
+<section data-name="六角色责任矩阵" data-note="横向看一项工作的交接，纵向看每个角色的责任。以复算指标为例，产品确认业务含义，数据科学独立复算，数据开发解释差异。数据验收签字与产品放量决策分开。附录按原工作簿编号展示全部 21 项。">
+<header><div class="brand"><span class="logo"><i></i><i></i><i></i></span>六角色责任矩阵</div><span class="eyebrow">ROLES</span></header>
+<h2>每项工作只设一名最终负责人 <span class="note">／ 选取 4 项，全部 21 项见附录</span></h2>
+<p class="lead">A 最终负责　·　R 执行交付　·　A/R 两者兼任　·　C 提供意见　·　I 接收信息</p>
+<div class="body">
+<div class="scroll"><table class="rolegrid"><thead><tr><th>事项</th><th>产品</th><th>运营</th><th>数据科学</th><th>软件研发</th><th>测试 QA</th><th>数据开发</th></tr></thead><tbody>
+<tr><td><span class="num">04</span> 明确曝光与点击边界</td><td class="owner"><b>A</b>确定可见比例、持续时间及后台规则</td><td class=""><b>C</b>核对原位换素材场景</td><td class=""><b>R</b>写明有效曝光与快速点击的处理规则</td><td class=""><b>C</b>核实连续计时和重置逻辑</td><td class=""><b>C</b>检查可见阈值与滑回场景能否复现</td><td class=""><b>C</b>确认按单次展示去重</td></tr>
+<tr><td><span class="num">10</span> 验证正常、异常与边界</td><td class=""><b>C</b>解释遮挡与后台触发条件</td><td class=""><b>C</b>提供两版素材及配置</td><td class=""><b>C</b>核对快速点击是否单列</td><td class=""><b>R</b>复现并修复错报和漏报</td><td class="owner"><b>A/R</b>真机验证阈值、滑回、切后台并回归</td><td class=""><b>C</b>协助查询对应事件明细</td></tr>
+<tr><td><span class="num">13</span> 复算业务指标</td><td class=""><b>R</b>对照标注样本验收业务含义</td><td class=""><b>C</b>抽查各素材分组结果</td><td class="owner"><b>A/R</b>独立手算漏斗并签署结论</td><td class=""><b>C</b>解释端侧事件时序</td><td class=""><b>C</b>核实样本操作记录</td><td class=""><b>R</b>运行报表并逐条解释差异</td></tr>
+<tr><td><span class="num">16</span> 决定扩大、暂停或回退</td><td class="owner"><b>A</b>签署扩大、暂停或回退决定</td><td class=""><b>C</b>核对投放节奏与放量比例</td><td class=""><b>C</b>说明数据风险和样本是否充分</td><td class=""><b>R</b>按批准比例调整开关或回退</td><td class=""><b>C</b>确认修复后的回归结果</td><td class=""><b>C</b>核对关键监控是否恢复正常</td></tr>
+</tbody></table></div>
+<div class="hrow note"><span>浅绿色标记最终责任人。数据科学签署数据结论，产品负责人决定是否放量。</span><button class="link screen" data-jump="12">查看全部 21 项分工 →</button></div>
+</div><footer><span>数据需求与埋点质量　 /　 端到端协作与评价机制</span><span class="folio">06 / 12</span></footer></section>
+<section data-name="交付件与验收标准" data-note="门槛要能凭证据判断。需求含糊退回定义，程序有问题退研发，数据加工不一致退数据开发。业务验收不以报表自证正确，必须使用独立标注的样本。灰度比例、延迟和样本下限均是讨论示例。">
+<header><div class="brand"><span class="logo"><i></i><i></i><i></i></span>交付件与验收标准</div><span class="eyebrow">ACCEPTANCE</span></header>
+<h2>交付件写清“谁签字、看什么、不过怎么办”</h2>
+<p class="lead">S01 示例：每道关卡都保留可复核的原始证据，不以“已完成”代替验收结果。</p>
+<div class="body">
+<div class="scroll"><table class="gates tight"><thead><tr><th>关卡</th><th>交付证据与准入条件</th><th>最终签字</th><th>不通过时</th></tr></thead><tbody>
+<tr><td>G1　需求准入</td><td>PRD、投放单与事件字典同版；明确曝光边界、归因窗口、采集授权。</td><td>产品负责人</td><td>产品与数据科学澄清语义；运营补齐配置快照。</td></tr>
+<tr><td>G2　开发提测</td><td>自测日志能还原一次展示；重试沿用事件 ID，跨页沿用点击 ID。</td><td>研发负责人</td><td>研发修复触发或透传；数据开发修正接入格式。</td></tr>
+<tr><td>G3　上线验收</td><td>关键用例全过、明细无未解释差异、独立复算一致、告警演练通过。</td><td>产品负责人</td><td>缺一项证据则不进灰度；按失败环节退回并复验。</td></tr>
+<tr><td>G4　全量放行</td><td>灰度样本达标、核心必填无缺失、入库延迟 P95 ≤ 5 分钟，分层检查通过。</td><td>产品负责人</td><td>量不足继续灰度；确认错报暂停或回退，修复后重验。</td></tr>
+</tbody></table></div>
+<div class="note">灰度示例：5% 合规流量；每个目标版本至少观察一个完整自然日，满 1,000 次有效曝光、100 次有效点击展示，再等归因与入库窗口结束。以上是质量检查下限，不代表实验显著性。</div>
+</div><footer><span>数据需求与埋点质量　 /　 端到端协作与评价机制</span><span class="folio">07 / 12</span></footer></section>
+<section data-name="S01 独立验收案例" data-note="QA 先独立标注预期操作，数据开发再跑报表。按展示而不是点击次数计数，同一次展示两次点击仍只占一个分子。若同一事件因弱网重试，先按 event_id 去重；同次展示的多次真实点击则保留各自的 click_id。">
+<header><div class="brand"><span class="logo"><i></i><i></i><i></i></span>S01 独立验收案例</div><span class="eyebrow">CASE STUDY</span></header>
+<h2>先用已知样本复算，再判断报表能否使用</h2>
+<p class="lead">S01 标注样本 · 按展示 ID 去重。点击须在有效曝光后 30 分钟内，到达须在对应点击后 30 秒内。</p>
+<div class="body">
+<div class="caseflow">
+<div><div class="hrow"><b>有效曝光</b><code>slot_show</code></div><div class="num">100</div><p>前台可见 ≥ 50%，连续 ≥ 1 秒</p></div>
+<div><div class="hrow"><b>有点击的展示</b><code>slot_click</code></div><div class="num">12</div><p>同一展示点击多次，只计一次</p></div>
+<div><div class="hrow"><b>成功到达的展示</b><code>coupon_arrive</code></div><div class="num">10</div><p>点击键匹配，领券页主体显示成功</p></div>
+</div>
+<div class="metrics"><div><b class="num">12%</b><span>有效点击率<br>12 次有点击的展示 ÷ 100 次有效曝光</span></div><div><b class="num">83.33%</b><span>到达率<br>10 次到达展示 ÷ 12 次有点击的展示</span></div></div>
+<div class="band"><b>反例检查</b><span>另有 3 次未满 1 秒就点击并离开。保留点击记录、单独统计，不补曝光，也不进入上述分子与分母。</span></div>
+</div><footer><span>数据需求与埋点质量　 /　 端到端协作与评价机制</span><span class="folio">08 / 12</span></footer></section>
+<section data-name="三类评价指标" data-note="先用同等级、同类型的历史需求建立基线，再谈改善幅度。每周看流程与质量，每月看业务可评估性。用例通过只证明已测路径，不能宣称线上真实曝光全部采集。若分母为零，显示不适用并保留样本量。">
+<header><div class="brand"><span class="logo"><i></i><i></i><i></i></span>三类评价指标</div><span class="eyebrow">METRICS</span></header>
+<h2>管理看板同时回答：可信、高效、有用吗？</h2>
+<p class="lead">试点前先取同类需求做基线。下列为建议观察目标，不代表现状或已取得的收益。</p>
+<div class="body">
+<div class="scroll"><table class="tight"><colgroup><col style="width:21%"><col style="width:42%"><col style="width:18%"><col></colgroup><thead><tr><th>维度 / 指标</th><th>统一计算口径</th><th>建议目标</th><th>复核角色</th></tr></thead><tbody>
+<tr><td>可信 · 行为正确率</td><td>行为与独立标注一致的样本数 ÷ 已核样本数</td><td>关键用例全过</td><td>QA、产品</td></tr>
+<tr><td>可信 · 到达关联率</td><td>能匹配点击的到达数 ÷ 应关联的到达数</td><td>≥ 99.9%</td><td>研发、数据开发</td></tr>
+<tr><td>高效 · 交付周期</td><td>需求确认至数据可用的耗时，报告中位数与 P90</td><td>中位数缩短 30%</td><td>产品、数据科学</td></tr>
+<tr><td>高效 · 缺陷逃逸率</td><td>同批次上线后发现的缺陷 ÷ 观察期内全部已知缺陷</td><td>≤ 5%</td><td>QA、研发</td></tr>
+<tr><td>有用 · 可评估率</td><td>能按原方案评估的核心需求 ÷ 已到评估期的核心需求</td><td>100%</td><td>数据科学、产品</td></tr>
+<tr><td>有用 · 按需可用率</td><td>决策前数据可用的需求 ÷ 到期应交付需求</td><td>对比基线改善</td><td>运营、数据科学</td></tr>
+</tbody></table></div>
+<p class="note">分母为零时标记“不适用”，同时报告样本量。没有独立记录的曝光，只能抽样核验，不能用上报日志自证完整。</p>
+</div><footer><span>数据需求与埋点质量　 /　 端到端协作与评价机制</span><span class="folio">09 / 12</span></footer></section>
+<section data-name="团队履职与评分" data-note="试点先把评分作为改进工具，不直接挂个人绩效。先在评审中统一各指标评分档位。没有足够样本不评分；重大质量事故未解决则不予放行。一次主动发现并阻断缺陷是正向行为，不应该变成个人扣分项。">
+<header><div class="brand"><span class="logo"><i></i><i></i><i></i></span>团队履职与评分</div><span class="eyebrow">EVALUATION</span></header>
+<h2>评价团队的交付结果，也看每个角色留下的证据</h2>
+<p class="lead">试点用共同目标推动协作，用职责证据定位改进点。业务结果为负，不等于数据交付失败。</p>
+<div class="body">
+<div class="split measure">
+<div><h3>团队评价权重 <span class="note"> / 讨论稿</span></h3>
+<div class="score" aria-hidden="true"><span style="flex:40"></span><span style="flex:25"></span><span style="flex:15"></span><span style="flex:15"></span><span style="flex:5"></span></div>
+<div class="weights"><div class="hrow">数据质量结果<b class="num">40%</b></div><div class="hrow">角色交付质量<b class="num">25%</b></div><div class="hrow">协作与交付效率<b class="num">15%</b></div><div class="hrow">业务价值<b class="num">15%</b></div><div class="hrow">持续改进<b class="num">5%</b></div></div></div>
+<div><table><colgroup><col style="width:24%"><col></colgroup><thead><tr><th>角色</th><th>复盘时看什么证据</th></tr></thead><tbody>
+<tr><td>产品</td><td>开发前已确认目标、边界和评估方案的比例</td></tr><tr><td>运营</td><td>抽查投放配置与实际素材归属的一致率</td></tr><tr><td>数据科学</td><td>核心验收覆盖率、独立复算与决策使用记录</td></tr><tr><td>软件研发</td><td>首轮提测通过率、端侧缺陷修复记录</td></tr><tr><td>测试 QA</td><td>关键场景覆盖率、线上缺陷复现与回归证据</td></tr><tr><td>数据开发</td><td>数据对账通过率、按约定时间交付的批次占比</td></tr>
+</tbody></table></div>
+</div>
+<div class="band"><b>质量红线</b><span>关键验收缺失、重大错误未解决，不得以加权高分抵消。试点先用于团队复盘，不按个人报障数量扣分。</span></div>
+</div><footer><span>数据需求与埋点质量　 /　 端到端协作与评价机制</span><span class="folio">10 / 12</span></footer></section>
+<section class="ai" data-name="AI 提效与边界" data-note="先试点需求比对、生成测试样例及独立复算辅助。AI 只读获准的脱敏资料，不能同时生成实现与唯一验收真值。对照同类需求，计入准备、复核、返工和工具成本，质量没有下降再扩大范围。">
+<header><div class="brand"><span class="logo"><i></i><i></i><i></i></span>AI 提效与边界</div><span class="eyebrow">AI ASSISTANCE</span></header>
+<h2>AI 起草与排查，规则校验，责任人签字</h2>
+<p class="lead">从高频、可复核的任务试起。只使用已获授权的脱敏材料，保留输入版本与人工复核记录。</p>
+<div class="body">
+<div class="scroll"><table><colgroup><col style="width:17%"><col style="width:32%"><col style="width:31%"><col></colgroup><thead><tr><th>环节</th><th>AI 辅助交付</th><th>人工或确定性规则把关</th><th>评价方式</th></tr></thead><tbody>
+<tr><td>需求与评审</td><td>比对 PRD 与事件字典，标出触发条件冲突</td><td>产品确认业务语义，数据科学确认指标能否计算</td><td>有效建议占比、遗漏率</td></tr>
+<tr><td>开发与测试</td><td>生成计时边界、换卡与重试脚本草案</td><td>QA 独立标注期望；程序校验字段、次数和关联键</td><td>净工时、关键用例覆盖</td></tr>
+<tr><td>数据验收</td><td>起草复算 SQL，整理差异明细</td><td>对照独立样本核验，不用同一报表生成期望值</td><td>复算耗时、漏检率</td></tr>
+<tr><td>监控与复盘</td><td>聚合同类异常，给出版本和配置变更线索</td><td>研发复现，数据团队核实影响范围并补回归用例</td><td>发现与恢复耗时</td></tr>
+<tr><td>批准上线</td><td>不涉及</td><td>产品负责人签字，研发执行</td><td>决策记录完整性</td></tr>
+</tbody></table></div>
+<div class="band"><b>净节省工时</b><span>同类需求原人工工时 − AI 辅助后的总人工工时（含准备、复核、返工）。质量不下降才计为有效提效。</span></div>
+</div><footer><span>数据需求与埋点质量　 /　 端到端协作与评价机制</span><span class="folio">11 / 12</span></footer></section>
+<section class="dark" data-name="试点与待决策事项" data-note="请会议确认试点范围、各角色负责人、门禁权限和投入。先用现有工单、日志、测试脚本与 SQL 运行一轮。若样本不足，继续观察；若质量下降，先修机制。只有数据质量稳定、业务能用且重复劳动减少，才推广。">
+<header><div class="brand"><span class="logo"><i></i><i></i><i></i></span>试点与待决策事项</div><span class="eyebrow">DECISIONS</span></header>
+<h2>先用 S01 跑完一轮，再决定是否推广</h2>
+<p class="lead">沿用现有需求单、发布单和数据看板，让每次评审都能查到交付证据。</p>
+<div class="body"><div class="split decide">
+<div class="list">
+<div><span class="num">01</span><div><h3>建立基线</h3><p>数据科学与 QA 回看同类需求，统计交付周期、缺陷逃逸、排查工时和可评估率。</p></div></div>
+<div><span class="num">02</span><div><h3>跑通试点</h3><p>按 21 项分工执行，保留四道关卡证据；每周看异常与阻塞，每月复盘效果。</p></div></div>
+<div><span class="num">03</span><div><h3>依据结果决定扩展</h3><p>关键质量不下降、业务可评估、净工时减少再推广。结果不确定则补样本或调整流程。</p></div></div>
+</div>
+<div class="vote"><h3>请管理层确认三项决定</h3>
+<p><span class="num">A</span>以负一屏 S01 为 L1 试点，指定六方负责人。</p>
+<p><span class="num">B</span>批准四道关卡，明确暂停放量与回退权限。</p>
+<p><span class="num">C</span>安排测试、对账、告警和 AI 试点所需资源。</p></div>
+</div>
+<div class="hrow note"><span>试点交付：验收记录、质量与工时对比、复盘及推广建议。</span><button data-jump="12" class="link screen">附录 · 六角色执行表 →</button></div></div>
+<footer><span>数据需求与埋点质量　 /　 端到端协作与评价机制</span><span class="folio">12 / 12</span></footer></section>
+<section class="annex" data-name="需求定义与指标设计" data-note="01 产品确认“点击”和“到达”分开评估；素材比较仅作描述，因果结论另需实验设计。　02 配置可预览、可按历史版本追溯；换素材不换位置 ID。　03 点击限曝光后 30 分钟内，到达限对应点击后 30 秒内；分母为零显示“—”。跨日归到曝光日，按事件时间判断。　04 每次真实点击均记录；未达 1 秒先点击不补曝光、不进有效 CTR，单列快点。　05 view_id 在展示开始时生成；每次点击新建 click_id，到达沿用。重试复用 event_id。到达指领券页主体首帧成功显示。">
+<header><div class="brand"><span class="logo"><i></i><i></i><i></i></span>附录 · 协作责任表</div><span class="eyebrow">APPENDIX</span></header>
+<h2>需求定义与指标设计　<span class="note">事项 01 – 05</span></h2>
+<p class="lead">A 最终负责　·　R 执行交付　·　A/R 两者兼任　·　C 提供意见　·　I 接收信息</p>
+<div class="body"><div class="scroll"><table class="matrix"><thead><tr><th>事项</th><th>产品</th><th>运营</th><th>数据科学</th><th>软件研发</th><th>测试 QA</th><th>数据开发</th><th>交付件</th><th>AI 提效点</th></tr></thead><tbody>
+<tr><td><span class="num">01</span> 定义业务目标</td><td class="owner"><b>A/R</b>确定领券卡评估目标</td><td class=""><b>R</b>提出素材选用问题</td><td class=""><b>C</b>核实点击与到达能否分开衡量</td><td class="info"><b>I</b>知悉卡片跳转路径</td><td class="info"><b>I</b>知悉领券主流程</td><td class="info"><b>I</b>知悉待支持指标</td><td>S01 目标与决策清单</td><td>提取决策问题</td></tr>
+<tr><td><span class="num">02</span> 锁定资源位和投放配置</td><td class=""><b>C</b>核对首屏位置</td><td class="owner"><b>A/R</b>登记并预览投放配置</td><td class=""><b>C</b>确认分析维度</td><td class=""><b>C</b>核实参数透传</td><td class="info"><b>I</b>接收素材与跳转地址</td><td class=""><b>C</b>核实历史配置可追溯</td><td>投放单与配置快照</td><td>检查 ID 冲突</td></tr>
+<tr><td><span class="num">03</span> 定义指标和归因窗口</td><td class=""><b>C</b>确认指标含义</td><td class=""><b>C</b>核对素材与日期</td><td class="owner"><b>A/R</b>定义去重和归因窗口</td><td class=""><b>C</b>核实事件时间来源</td><td class="info"><b>I</b>接收跨日测试预期</td><td class=""><b>C</b>确认三类事件可关联</td><td>CTR 与到达率指标卡</td><td>生成跨日反例</td></tr>
+<tr><td><span class="num">04</span> 明确曝光与点击边界</td><td class="owner"><b>A</b>确定有效曝光条件</td><td class=""><b>C</b>核对原位换卡</td><td class=""><b>R</b>定义曝光与快速点击</td><td class=""><b>C</b>核实计时和重置逻辑</td><td class=""><b>C</b>核实阈值可测性</td><td class=""><b>C</b>确认按展示去重</td><td>可见与计时规则图</td><td>补充换卡场景</td></tr>
+<tr><td><span class="num">05</span> 定义事件、字段与关联键</td><td class="owner"><b>A</b>确认事件语义</td><td class=""><b>C</b>核对素材字段</td><td class=""><b>R</b>写字典和必填规则</td><td class=""><b>C</b>设计关联键及透传</td><td class=""><b>C</b>检查日志可查性</td><td class=""><b>C</b>核对类型和版本</td><td>事件字典 v1</td><td>检查关联键</td></tr>
+</tbody></table></div>
+<div class="band"><b>验收依据</b><span>换素材保留 S01，换展示生成新的 view_id；每次真实点击新建 click_id，落地页沿用该键。</span></div></div><footer><span>来源：S01 六角色协作责任表　/　完整验收条件见本页讲稿及随附 Excel</span><span class="folio">A1 / A5</span></footer></section>
+<section class="annex" data-name="联合评审与开发自测" data-note="06 六方确认版本、适用范围和异常处理；关键分歧解决后才进入开发。　07 脱敏日志能还原一次展示，前后台切换和重试符合设计；未授权不发。　08 按事件时间排序；快点、错键、迟到单列；重复跑同一批次结果一致，不能用内连接静默丢弃异常。　09 上线前演练能通知到人，附样本、排查入口及暂停放量方式。">
+<header><div class="brand"><span class="logo"><i></i><i></i><i></i></span>附录 · 协作责任表</div><span class="eyebrow">APPENDIX</span></header>
+<h2>联合评审与开发自测　<span class="note">事项 06 – 09</span></h2>
+<p class="lead">A 最终负责　·　R 执行交付　·　A/R 两者兼任　·　C 提供意见　·　I 接收信息</p>
+<div class="body"><div class="scroll"><table class="matrix"><thead><tr><th>事项</th><th>产品</th><th>运营</th><th>数据科学</th><th>软件研发</th><th>测试 QA</th><th>数据开发</th><th>交付件</th><th>AI 提效点</th></tr></thead><tbody>
+<tr><td><span class="num">06</span> 冻结方案与放行标准</td><td class="owner"><b>A</b>主持评审并确认方案版本</td><td class=""><b>C</b>走查换素材与历史归属</td><td class=""><b>R</b>逐项核验指标可算性和放量门槛</td><td class=""><b>C</b>评估旧版兼容和授权限制</td><td class=""><b>C</b>确认关键路径和异常用例覆盖</td><td class=""><b>C</b>确认延迟标准与逐层对账方案</td><td>评审纪要与门槛清单</td><td>核对文档差异</td></tr>
+<tr><td><span class="num">07</span> 实现采集与跳转透传</td><td class=""><b>C</b>核对点击和跳转交互</td><td class="info"><b>I</b>接收联调版本与配置要求</td><td class=""><b>C</b>核对曝光、点击、到达时序</td><td class="owner"><b>A/R</b>实现可见计时、重试和跨页透传</td><td class=""><b>C</b>复核脱敏自测日志</td><td class=""><b>C</b>核对接入字段与数据格式</td><td>端侧自测日志</td><td>生成计时单测</td></tr>
+<tr><td><span class="num">08</span> 构建采集与加工链路</td><td class="info"><b>I</b>知悉报表覆盖范围</td><td class="info"><b>I</b>知悉可用的投放维度</td><td class=""><b>C</b>审核去重、归因及迟到处理</td><td class=""><b>C</b>提供含重试的回放样本</td><td class=""><b>C</b>提供跨日与多次点击脚本</td><td class="owner"><b>A/R</b>建明细和汇总表，去重并关联事件</td><td>事件明细与日汇总表</td><td>起草去重 SQL</td></tr>
+<tr><td><span class="num">09</span> 配置监控与通知</td><td class="info"><b>I</b>知悉暂停放量的操作入口</td><td class="info"><b>I</b>知悉异常通知渠道</td><td class=""><b>C</b>建议按版本和素材分层监控</td><td class=""><b>R</b>接入端侧告警并确认接收人</td><td class="info"><b>I</b>接收缺键告警演练结果</td><td class="owner"><b>A/R</b>配置缺键、重复和延迟规则并演练</td><td>告警演练记录</td><td>整理告警规则</td></tr>
+</tbody></table></div>
+<div class="band"><b>验收依据</b><span>用一条脱敏链路自测：展示 V01 → 点击 K1 → 到达 K1。重试沿用原 event_id，未获授权不发送。</span></div></div><footer><span>来源：S01 六角色协作责任表　/　完整验收条件见本页讲稿及随附 Excel</span><span class="folio">A2 / A5</span></footer></section>
+<section class="annex" data-name="测试与链路验证" data-note="10 关键用例全部通过；保留录屏、事件 ID 和版本。失败退回研发修复并回归。　11 双向差集均为空且属性一致；仅网关和库内数量相等不能证明端上没有漏报。　12 预览、实际卡片、事件与报表四处素材一致；错配退运营查配置、研发查缓存。">
+<header><div class="brand"><span class="logo"><i></i><i></i><i></i></span>附录 · 协作责任表</div><span class="eyebrow">APPENDIX</span></header>
+<h2>测试与链路验证　<span class="note">事项 10 – 12</span></h2>
+<p class="lead">A 最终负责　·　R 执行交付　·　A/R 两者兼任　·　C 提供意见　·　I 接收信息</p>
+<div class="body"><div class="scroll"><table class="matrix"><thead><tr><th>事项</th><th>产品</th><th>运营</th><th>数据科学</th><th>软件研发</th><th>测试 QA</th><th>数据开发</th><th>交付件</th><th>AI 提效点</th></tr></thead><tbody>
+<tr><td><span class="num">10</span> 验证正常、异常与边界</td><td class=""><b>C</b>解释遮挡与后台触发条件</td><td class=""><b>C</b>提供两版素材及配置</td><td class=""><b>C</b>核对快速点击是否单列</td><td class=""><b>R</b>复现并修复错报和漏报</td><td class="owner"><b>A/R</b>真机验证阈值、滑回、切后台并回归</td><td class=""><b>C</b>协助查询对应事件明细</td><td>关键用例及录屏</td><td>生成边界用例</td></tr>
+<tr><td><span class="num">11</span> 逐条核对端到表</td><td class="info"><b>I</b>接收漏报及重复上报结论</td><td class="info"><b>I</b>接收受影响素材清单</td><td class=""><b>C</b>核对原始条数与去重粒度</td><td class=""><b>R</b>定位端侧到网关的丢失环节</td><td class=""><b>R</b>提供独立操作记录及预期事件</td><td class="owner"><b>A/R</b>逐层比对事件 ID、属性及双向差集</td><td>事件 ID 双向差集</td><td>定位异常环节</td></tr>
+<tr><td><span class="num">12</span> 核验换素材与归因</td><td class=""><b>C</b>核实换卡前后位置不变</td><td class="owner"><b>A/R</b>切换 M01/M02 并验证落地页</td><td class=""><b>C</b>核对历史展示的素材归属</td><td class=""><b>C</b>排查缓存旧卡的字段来源</td><td class=""><b>R</b>复测换卡前后点击与跳转</td><td class=""><b>C</b>按配置快照核对报表</td><td>换卡归因验收单</td><td>对比配置快照</td></tr>
+</tbody></table></div>
+<div class="band"><b>验收依据</b><span>49% 可见两秒不曝光，50% 连续一秒只曝光一次。原始 E1 / E2 / E2 / E3 去重后应为 E1 / E2 / E3。</span></div></div><footer><span>来源：S01 六角色协作责任表　/　完整验收条件见本页讲稿及随附 Excel</span><span class="folio">A3 / A5</span></footer></section>
+<section class="annex" data-name="数据验收与灰度发布" data-note="13 明细集合与手算一致，3 次快点不进分子；按素材、版本拆分复核。差异未解释不签字。　14 任一必需证据缺失则暂缓；产品签署放行或退回意见，研发按单执行。　15 示例门槛：核心必填缺失为 0、入库延迟 P95≤5 分钟、无未解释的分层异常。样本不足继续灰度，确认错报则暂停。　16 只有复验通过且样本达标才放全量；留存决策人、版本、时间、比例和回退记录。">
+<header><div class="brand"><span class="logo"><i></i><i></i><i></i></span>附录 · 协作责任表</div><span class="eyebrow">APPENDIX</span></header>
+<h2>数据验收与灰度发布　<span class="note">事项 13 – 16</span></h2>
+<p class="lead">A 最终负责　·　R 执行交付　·　A/R 两者兼任　·　C 提供意见　·　I 接收信息</p>
+<div class="body"><div class="scroll"><table class="matrix"><thead><tr><th>事项</th><th>产品</th><th>运营</th><th>数据科学</th><th>软件研发</th><th>测试 QA</th><th>数据开发</th><th>交付件</th><th>AI 提效点</th></tr></thead><tbody>
+<tr><td><span class="num">13</span> 复算业务指标</td><td class=""><b>R</b>对照标注样本验收业务含义</td><td class=""><b>C</b>抽查各素材分组结果</td><td class="owner"><b>A/R</b>独立手算漏斗并签署结论</td><td class=""><b>C</b>解释端侧事件时序</td><td class=""><b>C</b>核实样本操作记录</td><td class=""><b>R</b>运行报表并逐条解释差异</td><td>手算与报表对照表</td><td>生成差异明细</td></tr>
+<tr><td><span class="num">14</span> 决定是否进入灰度</td><td class="owner"><b>A</b>核验三方证据并签署灰度决定</td><td class=""><b>C</b>确认小流量投放已准备</td><td class=""><b>C</b>提供业务验收结论</td><td class=""><b>R</b>准备灰度开关和回退版本</td><td class=""><b>C</b>提供关键用例结果</td><td class=""><b>C</b>提供链路对账与告警演练结果</td><td>5% 灰度审批单</td><td>不涉及</td></tr>
+<tr><td><span class="num">15</span> 灰度抽查与对照</td><td class=""><b>C</b>评估灰度用户影响</td><td class=""><b>C</b>排除同期投放量与素材变动</td><td class="owner"><b>A/R</b>分版本核查样本量和异常并给出建议</td><td class=""><b>R</b>抽查真机日志及跳转回调</td><td class=""><b>C</b>复测灰度中可疑路径</td><td class=""><b>R</b>核验入库延迟与必填字段</td><td>分版本灰度报告</td><td>筛查异常版本</td></tr>
+<tr><td><span class="num">16</span> 决定扩大、暂停或回退</td><td class="owner"><b>A</b>签署扩大、暂停或回退决定</td><td class=""><b>C</b>核对投放节奏与放量比例</td><td class=""><b>C</b>说明数据风险和样本是否充分</td><td class=""><b>R</b>按批准比例调整开关或回退</td><td class=""><b>C</b>确认修复后的回归结果</td><td class=""><b>C</b>核对关键监控是否恢复正常</td><td>放量或回退记录</td><td>不涉及</td></tr>
+</tbody></table></div>
+<div class="band"><b>验收依据</b><span>关键证据缺失则退回；灰度样本不足则继续观察。出现点击键缺失时，暂停放量并复验。</span></div></div><footer><span>来源：S01 六角色协作责任表　/　完整验收条件见本页讲稿及随附 Excel</span><span class="folio">A4 / A5</span></footer></section>
+<section class="annex" data-name="线上监控与修复复盘" data-note="17 首个异常层有证据、处置人已接单；关键异常立即通知下游暂停使用。　18 明确异常窗口、影响人群及可用指标；区分真实业务波动与数据问题，证据不足标“待核”。　19 受影响报表、实验和使用方均已通知；保留原始数据和版本证据。　20 修复后样本与明细相符；可回补与不可恢复区间分列，不按平均值补造点击或到达。　21 新用例在故障样本上能失败、在修复样本上通过；明确整改人、复验记录与结案签字。">
+<header><div class="brand"><span class="logo"><i></i><i></i><i></i></span>附录 · 协作责任表</div><span class="eyebrow">APPENDIX</span></header>
+<h2>线上监控与修复复盘　<span class="note">事项 17 – 21</span></h2>
+<p class="lead">A 最终负责　·　R 执行交付　·　A/R 两者兼任　·　C 提供意见　·　I 接收信息</p>
+<div class="body"><div class="scroll"><table class="matrix"><thead><tr><th>事项</th><th>产品</th><th>运营</th><th>数据科学</th><th>软件研发</th><th>测试 QA</th><th>数据开发</th><th>交付件</th><th>AI 提效点</th></tr></thead><tbody>
+<tr><td><span class="num">17</span> 识别采集或加工故障</td><td class="info"><b>I</b>接收影响通告</td><td class="info"><b>I</b>接收停用通知</td><td class=""><b>C</b>判断受损指标</td><td class=""><b>R</b>比对端日志与版本</td><td class="info"><b>I</b>知悉故障复现路径</td><td class="owner"><b>A/R</b>定位异常层并派单</td><td>异常断点与接单记录</td><td>聚合同类日志</td></tr>
+<tr><td><span class="num">18</span> 判断波动是否为业务变化</td><td class=""><b>C</b>核实交互变更</td><td class=""><b>R</b>核对库存及流量</td><td class="owner"><b>A/R</b>分版本判断可用性</td><td class="info"><b>I</b>接收排查范围</td><td class="info"><b>I</b>接收待复测路径</td><td class=""><b>C</b>复核缺键率与延迟</td><td>波动诊断报告</td><td>拆解异常贡献</td></tr>
+<tr><td><span class="num">19</span> 止损并标记影响范围</td><td class="owner"><b>A</b>指定处置人和范围</td><td class=""><b>R</b>暂停按异常指标调量</td><td class=""><b>R</b>标记并通知使用方</td><td class=""><b>R</b>隔离异常版本</td><td class=""><b>C</b>核实复现范围</td><td class=""><b>R</b>标记异常分区并留证</td><td>影响清单与暂停通知</td><td>起草通知清单</td></tr>
+<tr><td><span class="num">20</span> 修复并验证历史数据</td><td class="info"><b>I</b>接收恢复结论</td><td class=""><b>C</b>核对投放期</td><td class="owner"><b>A/R</b>复算并签可用范围</td><td class=""><b>R</b>修复跨页键透传</td><td class=""><b>R</b>回归新旧组件</td><td class=""><b>R</b>按可靠原始键回补</td><td>回补与不可恢复清单</td><td>对比修复样本</td></tr>
+<tr><td><span class="num">21</span> 复盘与防复发</td><td class="owner"><b>A</b>主持复盘并结案</td><td class=""><b>R</b>修订投放结论</td><td class=""><b>R</b>更新验收清单</td><td class=""><b>R</b>增加透传断言</td><td class=""><b>R</b>补跨版本用例</td><td class=""><b>R</b>补缺键告警并验证</td><td>复盘单与 T12 用例</td><td>整理回归清单</td></tr>
+</tbody></table></div>
+<div class="band"><b>验收依据</b><span>原始记录有可靠关联键才回补；无法恢复的历史区间标记不可用。故障用例须在修复前失败、修复后通过。</span></div></div><footer><span>来源：S01 六角色协作责任表　/　完整验收条件见本页讲稿及随附 Excel</span><span class="folio">A5 / A5</span></footer></section>
+</div></div></main>
+<nav aria-label="放映工具">
+<div id="progress"></div>
+<div class="tools">
+<button id="menu" title="目录（M）" aria-label="目录"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></svg><span class="label">目录</span></button>
+<button id="notes" title="讲稿（N）" aria-label="讲稿"><svg viewBox="0 0 24 24"><path d="M4 3h16v14H9l-5 4zM8 8h8M8 12h5"/></svg><span class="label">讲稿</span></button>
+</div>
+<div class="pager"><button id="prev" title="上一页" aria-label="上一页"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><span class="num" id="counter" aria-live="polite"></span><button id="next" title="下一页" aria-label="下一页"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+<div class="controls">
+<a id="xlsx" download="负一屏_六角色协作责任表.xlsx" aria-label="下载 Excel" title="下载六角色 Excel" href="data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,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"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span class="label">下载 Excel</span></a>
+<button id="print" title="打印全部页面 / 另存为 PDF" aria-label="打印"><svg viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></svg><span class="optional">打印</span></button>
+<button id="full" aria-label="切换全屏" title="切换全屏（F）"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M4 15v5h5M15 20h5v-5"/></svg><span class="optional">全屏</span></button>
+</div>
+</nav>
+<dialog id="modal" aria-labelledby="dialogtitle"><div class="dialog-head"><b id="dialogtitle"></b><button id="close">关闭</button></div><div id="content"></div><small>← → 翻页　·　M 目录　·　N 讲稿　·　F 全屏　·　Esc 关闭</small></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const pages=[...document.querySelectorAll('section')], modal=$('modal');
+const frame=$('frame'), slides=$('slides'), main=document.querySelector('main');
+let current=0;
+const pad=n=>String(n).padStart(2,'0');
+function resize(){
+  const scale=Math.min(main.clientWidth/1440,main.clientHeight/810);
+  frame.style.width=1440*scale+'px';frame.style.height=810*scale+'px';
+  slides.style.transform=`scale(${scale})`;
+}
+function show(index){
+  current=Math.min(pages.length-1,Math.max(0,index));
+  pages.forEach((p,i)=>p.classList.toggle('on',i===current));
+  $('counter').textContent=pad(current+1)+' / '+pages.length;
+  $('prev').disabled=!current;$('next').disabled=current===pages.length-1;
+  $('progress').style.width=(current+1)*100/pages.length+'%';
+  main.scrollTop=0;
+  if(modal.open)modal.close();
+  if(location.hash!=='#'+(current+1)) location.replace('#'+(current+1));
+}
+function fromHash(){show((parseInt(location.hash.slice(1),10)||1)-1)}
+function dialog(notes){
+  const content=$('content');content.replaceChildren();
+  $('dialogtitle').textContent=notes?pad(current+1)+' / '+pages[current].dataset.name+' · 讲稿':'目录　12 页汇报 + 5 页附录';
+  const area=document.createElement('div');area.id=notes?'talk':'outline';
+  if(notes) area.textContent=pages[current].dataset.note;
+  else pages.forEach((p,i)=>{
+    const b=document.createElement('button'),n=document.createElement('span');
+    n.className='num';n.textContent=i<12?pad(i+1):'A'+(i-11);
+    b.append(n,p.dataset.name);b.setAttribute('aria-current',String(i===current));b.onclick=()=>show(i);area.append(b);
+  });
+  content.append(area);modal.showModal();modal.scrollTop=0;
+}
+$('close').onclick=()=>modal.close();
+$('menu').onclick=()=>dialog(false);$('notes').onclick=()=>dialog(true);
+$('prev').onclick=()=>show(current-1);$('next').onclick=()=>show(current+1);
+$('print').onclick=()=>window.print();
+document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>show(Number(b.dataset.jump)));
+if(!document.fullscreenEnabled)$('full').style.display='none';
+$('full').onclick=async()=>{try{
+ if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();
+}catch{alert('当前窗口不支持全屏，请在浏览器中直接打开 HTML 文件。')}};
+document.addEventListener('fullscreenchange',()=>{$('full').querySelector('span').textContent=document.fullscreenElement?'退出全屏':'全屏';resize()});
+document.addEventListener('keydown',e=>{
+  if(modal.open||e.altKey||e.ctrlKey||e.metaKey)return;
+  const key=e.key.toLowerCase();
+  if(key===' '&&e.target.closest('a,button'))return;
+  if(['arrowright','pagedown',' '].includes(key))show(current+1);
+  else if(['arrowleft','pageup'].includes(key))show(current-1);
+  else if(key==='home')show(0);
+  else if(key==='end')show(pages.length-1);
+  else if(key==='m')dialog(false);
+  else if(key==='n')dialog(true);
+  else if(key==='f'&&document.fullscreenEnabled)$('full').click();
+  else return;
+  e.preventDefault();
+});
+let touch;
+main.addEventListener('touchstart',e=>{touch=e.touches.length===1&&!e.target.closest('.scroll')?e.touches[0]:null},{passive:true});
+main.addEventListener('touchend',e=>{
+  if(!touch)return;
+  const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;touch=null;
+  if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*2)show(current+(dx<0?1:-1));
+},{passive:true});
+window.addEventListener('resize',resize);
+window.addEventListener('hashchange',fromHash);
+resize();fromHash();
+</script>
+</body></html>

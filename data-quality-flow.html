@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数据打点端到端协作流程图</title>
+<style>
+:root{
+  --bg:#f4f1ea;--ink:#1c2a24;--muted:#5d6b63;--line:#c9d2c7;
+  --pine:#0f3d38;--teal:#1f6f63;--lime:#c8e06a;--sand:#ebe4d6;
+  --gate:#8b4513;--card:#fffdf8;--owner:#dceec0;
+}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC","WenQuanYi Micro Hei",sans-serif;color:var(--ink);background:linear-gradient(180deg,#e8efe4,#f4f1ea 40%,#efe8da);min-height:100vh}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 20px 48px}
+header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end;margin-bottom:22px}
+h1{margin:0;font-size:clamp(24px,3vw,34px);letter-spacing:-.02em}
+.sub{color:var(--muted);margin-top:6px;max-width:720px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools a,.tools button{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:8px;text-decoration:none;cursor:pointer;font:inherit}
+.tools a:hover,.tools button:hover{border-color:var(--teal)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.7);padding:6px 10px;border-radius:999px;border:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.stage{background:var(--teal)}.dot.gate{background:#c0783a}.dot.owner{background:#6a9a3d}.dot.loop{background:#9a5b2e}
+
+.rail{display:grid;grid-template-columns:repeat(13,minmax(72px,1fr));gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:6px}
+.rail .node{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center;min-height:78px}
+.rail .node b{display:block;font-size:12px;color:var(--teal);margin-bottom:4px}
+.rail .node span{font-size:13px;font-weight:650;line-height:1.25}
+.rail .gate{background:#fff4e8;border-color:#e0b48a}
+.rail .gate b{color:var(--gate)}
+.arrows{display:grid;grid-template-columns:repeat(13,minmax(72px,1fr));gap:6px;margin:-2px 0 18px;color:var(--muted);font-size:12px;text-align:center}
+.arrows div:nth-child(odd){opacity:0}
+
+.board{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 12px 40px rgba(28,42,36,.06)}
+.board-head{display:grid;grid-template-columns:140px repeat(6,1fr);background:var(--pine);color:#f5f8f2}
+.board-head>div{padding:12px 10px;font-size:13px;font-weight:650;border-left:1px solid rgba(255,255,255,.08)}
+.board-head>div:first-child{border-left:0}
+.row{display:grid;grid-template-columns:140px repeat(6,1fr);border-top:1px solid var(--line)}
+.row:nth-child(even){background:#faf8f2}
+.stage-cell{padding:14px 12px;background:var(--sand);border-right:1px solid var(--line)}
+.stage-cell .id{font:650 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--teal)}
+.stage-cell h3{margin:4px 0 8px;font-size:15px}
+.stage-cell .out{font-size:12px;color:var(--muted);line-height:1.4}
+.cell{padding:12px 10px;font-size:12.5px;line-height:1.45;border-left:1px solid var(--line);min-height:92px}
+.cell.owner{background:var(--owner)}
+.cell .tag{display:inline-block;font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--teal);margin-bottom:5px}
+.cell.owner .tag{color:#355c1d}
+.cell.muted{color:#7a877f;background:#f7f5ef}
+
+.gates{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.gate-card{background:var(--card);border:1px solid #e0b48a;border-radius:12px;padding:14px}
+.gate-card h3{margin:0 0 6px;font-size:15px;color:var(--gate)}
+.gate-card p{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
+.gate-card b{color:var(--ink)}
+
+.loop{margin-top:8px;padding:14px 16px;border-radius:12px;background:#fff4e8;border:1px dashed #d39a62;font-size:13.5px;line-height:1.55}
+.loop strong{color:var(--gate)}
+
+@media (max-width:980px){
+  .board,.board-head,.row{display:block}
+  .board-head{display:none}
+  .row{border-top:8px solid var(--sand)}
+  .stage-cell{border-right:0}
+  .cell{border-left:0;border-top:1px solid var(--line);min-height:0}
+  .cell::before{content:attr(data-role);display:block;font-weight:700;margin-bottom:4px;color:var(--teal)}
+  .gates{grid-template-columns:1fr 1fr}
+  .rail{grid-template-columns:repeat(7,minmax(88px,1fr))}
+}
+@media print{
+  body{background:#fff}
+  .tools{display:none}
+  .wrap{max-width:none;padding:0}
+  .board{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>数据打点端到端协作流程图</h1>
+      <p class="sub">以负一屏领券卡 S01 为例：九个阶段串联交付，四道关卡决定是否放行；每行是一个阶段，每列是一个角色的动作。</p>
+    </div>
+    <div class="tools">
+      <button onclick="window.print()">打印 / 导出 PDF</button>
+      <a href="./data-quality-briefing.html">打开汇报幻灯片</a>
+    </div>
+  </header>
+
+  <div class="legend">
+    <span><i class="dot stage"></i>阶段交付</span>
+    <span><i class="dot gate"></i>质量关卡（阻断）</span>
+    <span><i class="dot owner"></i>最终责任人（A）</span>
+    <span><i class="dot loop"></i>监控复盘回流</span>
+  </div>
+
+  <div class="rail" aria-label="主流程">
+    <div class="node"><b>01</b><span>需求定义</span></div>
+    <div class="node"><b>02</b><span>指标设计</span></div>
+    <div class="node"><b>03</b><span>联合评审</span></div>
+    <div class="node gate"><b>G1</b><span>需求准入</span></div>
+    <div class="node"><b>04</b><span>开发自测</span></div>
+    <div class="node gate"><b>G2</b><span>开发提测</span></div>
+    <div class="node"><b>05</b><span>测试验证</span></div>
+    <div class="node"><b>06</b><span>数据验收</span></div>
+    <div class="node gate"><b>G3</b><span>上线验收</span></div>
+    <div class="node"><b>07</b><span>灰度发布</span></div>
+    <div class="node gate"><b>G4</b><span>全量放行</span></div>
+    <div class="node"><b>08</b><span>线上监控</span></div>
+    <div class="node"><b>09</b><span>修复复盘</span></div>
+  </div>
+  <div class="arrows" aria-hidden="true">
+    <div></div><div>→</div><div>→</div><div>→</div><div>→</div><div>→</div><div>→</div><div>→</div><div>→</div><div>→</div><div>→</div><div>→</div><div>↺</div>
+  </div>
+
+  <div class="gates">
+    <div class="gate-card"><h3>G1 需求准入 · 产品签</h3><p><b>通过：</b>PRD、投放单、事件字典同版<br><b>不通过：</b>退回需求/设计澄清</p></div>
+    <div class="gate-card"><h3>G2 开发提测 · 研发签</h3><p><b>通过：</b>自测日志可还原一次展示<br><b>不通过：</b>退回修复触发/透传</p></div>
+    <div class="gate-card"><h3>G3 上线验收 · 产品签</h3><p><b>通过：</b>测试、对账、复算、告警演练齐全<br><b>不通过：</b>缺证据不进灰度</p></div>
+    <div class="gate-card"><h3>G4 全量放行 · 产品签</h3><p><b>通过：</b>灰度样本达标、无未解释异常<br><b>不通过：</b>继续观察 / 暂停回退</p></div>
+  </div>
+
+  <div class="board" id="board">
+    <div class="board-head">
+      <div>阶段 / 交付件</div>
+      <div>产品</div>
+      <div>运营</div>
+      <div>数据科学</div>
+      <div>软件研发</div>
+      <div>测试 QA</div>
+      <div>数据开发</div>
+    </div>
+
+    <div class="row">
+      <div class="stage-cell"><div class="id">01</div><h3>需求定义</h3><div class="out">交付：PRD + 投放配置单<br>负责：产品</div></div>
+      <div class="cell owner" data-role="产品"><span class="tag">A/R</span>定义入口、目标与评估方式</div>
+      <div class="cell" data-role="运营"><span class="tag">R</span>登记活动、素材、时段并预览</div>
+      <div class="cell" data-role="数据科学"><span class="tag">C</span>确认点击与到达能否衡量</div>
+      <div class="cell muted" data-role="软件研发"><span class="tag">I</span>知悉范围与跳转路径</div>
+      <div class="cell muted" data-role="测试 QA"><span class="tag">I</span>知悉主流程</div>
+      <div class="cell" data-role="数据开发"><span class="tag">C</span>核对历史配置可追溯</div>
+    </div>
+
+    <div class="row">
+      <div class="stage-cell"><div class="id">02</div><h3>指标与设计</h3><div class="out">交付：指标卡 + 事件字典 + 曝光规则<br>负责：产品 / 数据科学</div></div>
+      <div class="cell owner" data-role="产品"><span class="tag">A</span>确认业务语义与曝光边界</div>
+      <div class="cell" data-role="运营"><span class="tag">C</span>核对换卡与分析维度</div>
+      <div class="cell owner" data-role="数据科学"><span class="tag">R</span>定义口径、窗口、事件与关联键</div>
+      <div class="cell" data-role="软件研发"><span class="tag">C</span>评估计时与透传实现</div>
+      <div class="cell" data-role="测试 QA"><span class="tag">C</span>确认边界可测</div>
+      <div class="cell" data-role="数据开发"><span class="tag">C</span>确认字段类型与关联</div>
+    </div>
+
+    <div class="row">
+      <div class="stage-cell"><div class="id">03 → G1</div><h3>联合评审</h3><div class="out">交付：评审纪要 + 放行门槛<br>关卡：产品签署需求准入</div></div>
+      <div class="cell owner" data-role="产品"><span class="tag">A</span>主持评审并签版</div>
+      <div class="cell" data-role="运营"><span class="tag">C</span>走查素材替换与归属</div>
+      <div class="cell" data-role="数据科学"><span class="tag">R</span>核对指标可算性与门槛</div>
+      <div class="cell" data-role="软件研发"><span class="tag">C</span>评估兼容与授权限制</div>
+      <div class="cell" data-role="测试 QA"><span class="tag">C</span>确认关键路径覆盖</div>
+      <div class="cell" data-role="数据开发"><span class="tag">C</span>确认延迟与对账方案</div>
+    </div>
+
+    <div class="row">
+      <div class="stage-cell"><div class="id">04 → G2</div><h3>开发自测</h3><div class="out">交付：埋点代码 + 明细表 + 告警<br>关卡：研发签署提测</div></div>
+      <div class="cell" data-role="产品"><span class="tag">C</span>核对点击与跳转交互</div>
+      <div class="cell muted" data-role="运营"><span class="tag">I</span>接收联调版本</div>
+      <div class="cell" data-role="数据科学"><span class="tag">C</span>审阅算法与分层监控</div>
+      <div class="cell owner" data-role="软件研发"><span class="tag">A/R</span>实现采集、重试、跨页透传</div>
+      <div class="cell" data-role="测试 QA"><span class="tag">C</span>复核自测日志</div>
+      <div class="cell owner" data-role="数据开发"><span class="tag">A/R</span>建表、去重、关联、配置告警</div>
+    </div>
+
+    <div class="row">
+      <div class="stage-cell"><div class="id">05</div><h3>测试验证</h3><div class="out">交付：测试报告 + 端到表对账单<br>负责：测试 QA</div></div>
+      <div class="cell" data-role="产品"><span class="tag">C</span>解释触发条件</div>
+      <div class="cell" data-role="运营"><span class="tag">C</span>提供双素材并验落地页</div>
+      <div class="cell" data-role="数据科学"><span class="tag">C</span>核对快点与分组口径</div>
+      <div class="cell" data-role="软件研发"><span class="tag">R</span>复现并修复缺陷</div>
+      <div class="cell owner" data-role="测试 QA"><span class="tag">A/R</span>真机验证正常/异常/边界</div>
+      <div class="cell" data-role="数据开发"><span class="tag">R</span>按 event_id 做双向差集</div>
+    </div>
+
+    <div class="row">
+      <div class="stage-cell"><div class="id">06 → G3</div><h3>数据验收</h3><div class="out">交付：独立复算单 + 灰度审批<br>关卡：产品批准进入灰度</div></div>
+      <div class="cell owner" data-role="产品"><span class="tag">A</span>确认业务含义并签灰度</div>
+      <div class="cell" data-role="运营"><span class="tag">C</span>抽查素材分组</div>
+      <div class="cell owner" data-role="数据科学"><span class="tag">A/R</span>独立手算漏斗并签字</div>
+      <div class="cell" data-role="软件研发"><span class="tag">C</span>解释端侧事件时序</div>
+      <div class="cell" data-role="测试 QA"><span class="tag">C</span>核实操作记录</div>
+      <div class="cell" data-role="数据开发"><span class="tag">R</span>跑报表并解释差异</div>
+    </div>
+
+    <div class="row">
+      <div class="stage-cell"><div class="id">07 → G4</div><h3>灰度发布</h3><div class="out">交付：灰度报告 + 放量/回退记录<br>关卡：产品决定全量或回退</div></div>
+      <div class="cell owner" data-role="产品"><span class="tag">A</span>签署扩大 / 暂停 / 回退</div>
+      <div class="cell" data-role="运营"><span class="tag">C</span>排除同期换量干扰</div>
+      <div class="cell" data-role="数据科学"><span class="tag">R</span>分版本复核并给结论</div>
+      <div class="cell" data-role="软件研发"><span class="tag">R</span>执行开关与回退</div>
+      <div class="cell" data-role="测试 QA"><span class="tag">C</span>复测可疑路径</div>
+      <div class="cell" data-role="数据开发"><span class="tag">R</span>核延迟与必填字段</div>
+    </div>
+
+    <div class="row">
+      <div class="stage-cell"><div class="id">08</div><h3>线上监控</h3><div class="out">交付：告警单 + 波动诊断单<br>负责：数据开发 / 数据科学</div></div>
+      <div class="cell muted" data-role="产品"><span class="tag">I/C</span>接收影响；核对交互变更</div>
+      <div class="cell" data-role="运营"><span class="tag">R</span>排查库存、素材、流量</div>
+      <div class="cell owner" data-role="数据科学"><span class="tag">A/R</span>判断指标是否仍可用</div>
+      <div class="cell" data-role="软件研发"><span class="tag">R</span>比对端日志与发布记录</div>
+      <div class="cell muted" data-role="测试 QA"><span class="tag">I</span>知悉复现版本</div>
+      <div class="cell owner" data-role="数据开发"><span class="tag">A/R</span>定位首个异常层并派单</div>
+    </div>
+
+    <div class="row">
+      <div class="stage-cell"><div class="id">09 ↺</div><h3>修复复盘</h3><div class="out">交付：处置 / 修复 / 复盘单<br>回流：补用例 → 设计或开发</div></div>
+      <div class="cell owner" data-role="产品"><span class="tag">A</span>确定暂停范围并主持结案</div>
+      <div class="cell" data-role="运营"><span class="tag">R</span>停用受损结论并修订</div>
+      <div class="cell" data-role="数据科学"><span class="tag">R</span>签可用范围；更新验收单</div>
+      <div class="cell" data-role="软件研发"><span class="tag">R</span>修复透传；增加断言</div>
+      <div class="cell" data-role="测试 QA"><span class="tag">R</span>补跨版本回归用例</div>
+      <div class="cell" data-role="数据开发"><span class="tag">R</span>可靠键回补；补缺键告警</div>
+    </div>
+  </div>
+
+  <div class="loop">
+    <strong>回流读法：</strong>监控发现异常 → 止损与标注影响 → 修复并独立复验 → 复盘沉淀用例与告警 → 回到「指标与设计」或「开发自测」重过关卡。
+    曝光 ≠ 下发，点击 ≠ 到达；业务验收必须用独立标注样本，不能用同一张报表自证正确。
+  </div>
+</div>
+</body>
+</html>
